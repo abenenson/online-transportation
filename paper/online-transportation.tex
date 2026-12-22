@@ -1,0 +1,943 @@
+% =============================================================================
+% Standalone article preamble.
+% Compatible with BOTH tectonic (XeTeX) and arXiv pdflatex.
+% Load order matters: amsmath + amsthm MUST precede newtxmath.
+% =============================================================================
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1.05in,top=1.0in,bottom=1.05in,headheight=22pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm}
+\usepackage[tt=false,type1=true]{libertine}
+\usepackage[varqu]{zi4}% Inconsolata monospace, as ACM acmart pairs it with Libertine
+\usepackage[libertine]{newtxmath}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[tableposition=top,font=small,labelfont=bf,skip=0.45\baselineskip]{caption}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,fit}
+
+% --- Editorial Palette (restrained, print-safe, colorblind-safe) ---
+\definecolor{ink}{HTML}{1B2430}
+\definecolor{accent}{HTML}{0E4D64}
+\definecolor{warm}{HTML}{914216}
+\definecolor{slate}{HTML}{475569}
+\definecolor{softbg}{HTML}{F5F7FA}
+\definecolor{rulegray}{HTML}{CBD5E1}
+
+\usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent]{hyperref}
+\urlstyle{same}% bibliography URLs in the text font (LIPIcs style); the title footnote sets \urlstyle{tt} locally
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+
+% --- Section & Subsection Hierarchy ---
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{0.75em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{0.65em}{}
+\titleformat{\subsubsection}[runin]{\normalsize\bfseries\color{ink}}{\thesubsubsection}{0.5em}{}[.]
+% Space above sections, subsections and paragraphs follows a 3 to 2 to 1 ratio.
+\titlespacing*{\section}{0pt}{1.35\baselineskip plus 0.25\baselineskip minus 0.1\baselineskip}{0.45\baselineskip}
+\titlespacing*{\subsection}{0pt}{0.9\baselineskip plus 0.2\baselineskip minus 0.1\baselineskip}{0.315\baselineskip}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{\theparagraph}{0pt}{}
+\titlespacing*{\paragraph}{0pt}{0.45\baselineskip plus 0.15\baselineskip minus 0.1\baselineskip}{0.6em}
+% Floats are set once, so text around a figure or table is spaced like a subsection
+\setlength{\textfloatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\intextsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+\setlength{\floatsep}{0.9\baselineskip plus 0.2\baselineskip minus 0.2\baselineskip}
+
+% --- Running Headers (plain page 1, clean subtle rule thereafter) ---
+% Define \Title and \ShortTitle before the document starts. Set pdftitle
+% separately to the full title as plain text without any line breaks.
+\title{\mdseries\color{ink}\Title}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{slate}\textsc{\ShortTitle}}
+\fancyhead[R]{}% single-sided preprint: no repeated author name
+\fancyfoot[C]{\footnotesize\color{slate}\thepage}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\color{slate}\thepage}%
+}
+
+% --- Theorem Environments ---
+\newtheoremstyle{stierthm}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\itshape}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+\newtheoremstyle{stierdef}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{0.45\baselineskip plus 0.1\baselineskip minus 0.05\baselineskip}{\normalfont}{}{\bfseries\color{ink}}{.}{0.55em}{%
+  \thmname{#1}\thmnumber{ #2}\thmnote{ \normalfont\textmd{(#3)}}}
+
+\theoremstyle{stierthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+% Allow a page break before a theorem statement and keep its lines together.
+\usepackage{etoolbox}
+\makeatletter
+\newcommand{\keepstatement}{\interlinepenalty=10000 \clubpenalty=10000 \widowpenalty=10000 \predisplaypenalty=10000 \postdisplaypenalty=10000 \@itempenalty=10000 \@beginparpenalty=10000 }
+\makeatother
+\AtBeginEnvironment{theorem}{\keepstatement}\AtBeginEnvironment{proposition}{\keepstatement}\AtBeginEnvironment{lemma}{\keepstatement}\AtBeginEnvironment{corollary}{\keepstatement}\AtBeginEnvironment{definition}{\keepstatement}
+\theoremstyle{stierdef}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+% --- Clean Abstract Framing ---
+\renewenvironment{abstract}{%
+  \begin{center}\begin{minipage}{0.92\linewidth}%
+  {\color{rulegray}\hrule height 0.5pt}\vspace{0.75em}%
+  \small\noindent\textbf{\color{ink}Abstract.}\hspace{0.4em}\ignorespaces
+}{%
+  \par\vspace{0.75em}{\color{rulegray}\hrule height 0.5pt}%
+  \end{minipage}\end{center}\vspace{0.6em}%
+}
+
+% --- List Spacing ---
+\setlist{itemsep=0.3em,topsep=0.45em,parsep=0pt}
+
+% --- Collapse adjoining vertical spaces (single-column article) ---
+\makeatletter
+\newif\ifstierhere
+% A deferred top float replaces the discarded space above the first head.
+% Mark the heading at its end so a break just before its first line
+% cannot strand the mark. Of the two displayed heading levels, only
+% sections have the 0.45 trailing edge. Split a copy at the first
+% possible break to inspect just the first unbreakable text block.
+\newmarks\stiersection
+\newcommand{\stiermark}{%
+  \ifdim\@tempskipb=0.45\baselineskip
+    \marks\stiersection{\the\dimexpr1.35\stierpitch\relax}\nobreak
+  \fi}
+\newcommand{\stiertopsep}{%
+  \begingroup
+    \vbadness=\@M \vfuzz=\maxdimen
+    \setbox\z@=\copy\@outputbox
+    \setbox\tw@=\vsplit\z@ to\z@
+    % An initial colour special can create a break before topskip.
+    \ifdim\wd\tw@=\z@ \setbox\tw@=\vsplit\z@ to\z@ \fi
+    \edef\stierfirst{\splitfirstmarks\stiersection}%
+    \ifx\stierfirst\@empty\else
+      \ifdim\stierfirst>\textfloatsep\textfloatsep=\stierfirst\relax\fi
+    \fi
+    \vskip\textfloatsep
+  \endgroup}
+\newskip\stierafter
+\newdimen\stierpitch
+% A keep penalty or a deferred float can leave a penalty after the skip.
+% Re-expose the same glue without changing either the penalty or the total.
+\newskip\stierprior
+\newcommand{\stiersave}{\stierprior=\z@skip\ifvmode\stierprior=\lastskip\fi}
+\newcommand{\stierrestore}{%
+  \ifdim\stierprior>\z@\vskip-\stierprior\vskip\stierprior\fi}
+\newcommand{\stierpatcherror}{%
+  \PackageError{stier}{Incompatible spacing commands}{Check LaTeX and titlesec versions}}
+% Keep the natural width of structural skips even on pages with tight displays.
+\newcommand{\stiergap}[1]{\addvspace{\dimexpr#1\relax}}
+% A label's write can hide the preceding skip in titlesec's no-break path.
+\newcommand{\stierheadspace}[1]{%
+  \ifdim\lastskip=\z@
+    \nobreak\vskip-\stierafter\vskip\stierafter
+  \fi
+  \stiergap{#1}}
+% Use the statement edge for a display ending a block. Leave displays
+% within running text alone. Compare the full glue including its elasticity.
+\newcommand{\stierdisplayedge}{%
+  \ifvmode
+    \begingroup
+    \edef\stierlast{\the\lastskip}\edef\stierbelow{\the\belowdisplayskip}%
+    \ifx\stierlast\stierbelow
+      \vskip-\lastskip\vskip0.45\baselineskip
+    \fi
+    \endgroup
+  \fi}
+\newcommand{\stiercollapse}{%
+  % Use the body pitch even when the bibliography starts with small type.
+  \stierpitch=\baselineskip
+  \textfloatsep=\dimexpr\textfloatsep\relax
+  \floatsep=\dimexpr\floatsep\relax
+  \patchcmd{\ttls@section}{1.35\baselineskip}{1.35\stierpitch}{}{\stierpatcherror}%
+  \let\ttl@titlespace\stierheadspace
+  % A numbered destination travels with the first line of its heading.
+  \patchcmd{\ttl@select}{\ttl@Hy@saveanchor}
+    {\ifttl@label\else\ttl@Hy@saveanchor\fi}{}{\stierpatcherror}%
+  \patchcmd{\ttlh@hang}{\noindent}
+    {\noindent\ttl@Hy@saveanchor}{}{\stierpatcherror}%
+  \pretocmd{\ttl@straight@ii}{\stierdisplayedge}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\addvspace}{\stiergap}{}{\stierpatcherror}%
+  \patchcmd{\@cflt}{\vskip\textfloatsep}{\stiertopsep}{}{\stierpatcherror}%
+  \patchcmd{\ttl@straight@ii}{\vspace}
+    {\stiermark\global\stierafter\@tempskipb\addvspace}{}{\stierpatcherror}%
+  % Only a successful in-text placement has two local edges. For a float
+  % between paragraphs, emit the lower edge after the output routine's
+  % penalty so the next block can see it. Deferred floats keep the kernel
+  % textfloatsep and floatsep. Mid-paragraph insertions stay in the line list.
+  \patchcmd{\@addtocurcol}{\vskip\intextsep\box}
+    {\stiergap{\intextsep}\box}{}{\stierpatcherror}%
+  \patchcmd{\@addtocurcol}
+    {\vskip\intextsep\ifnum\outputpenalty<-\@Mii\vskip-\parskip\fi}
+    {\ifnum\outputpenalty<-\@Mii\global\stierheretrue\else\vskip\intextsep\fi}
+    {}{\stierpatcherror}%
+  \pretocmd{\@no@pgbk}{\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\@no@pgbk}{\stierrestore}{}{\stierpatcherror}%
+  \patchcmd{\end@float}{\@endfloatbox}{\@endfloatbox\stiersave}{}{\stierpatcherror}%
+  \apptocmd{\end@float}
+    {\ifstierhere\global\stierherefalse\stiergap{\intextsep}\else\stierrestore\fi}{}{\stierpatcherror}%
+  \@ifpackageloaded{longtable}{%
+    \LTpre=\intextsep \LTpost=\intextsep
+    \patchcmd{\LT@start}{\penalty\z@\vskip\LTpre}
+      {\addpenalty\z@\stiergap{\LTpre}}{}{\stierpatcherror}}{}%
+  % amsthm already uses addvspace at both ends of its lists.
+  \pretocmd{\@trivlist}{\stierdisplayedge}{}{\stierpatcherror}%
+  \pretocmd{\@endparenv}{\stierdisplayedge}{}{\stierpatcherror}%
+  \def\adjust@parskip@nobreak{\stierheadspace{\@topsep}}%
+  \patchcmd{\endabstract}{\vspace{0.6em}}{\addvspace{0.6em}}{}{\stierpatcherror}}
+\AtBeginDocument{\stiercollapse}
+% Keep the proof label and QED machinery. A leading claim shares the label.
+% Keep short in-proof tables with their introduction and conclusion.
+\newcommand{\stierproofhead}{%
+  \stierdisplayedge
+  \begingroup
+    \belowdisplayskip=\belowdisplayshortskip
+    \stierdisplayedge
+  \endgroup
+  \stiergap{0.45\stierpitch}}
+\newcommand{\stiertablepenalty}{}
+\let\stiersmallskip\smallskip
+\AtBeginEnvironment{proof}{%
+  \def\@nbitem{\stierheadspace{\@topsep}}%
+  \def\stiertablepenalty{\addpenalty\@M}%
+  \partopsep\z@skip
+  \let\stierlist\trivlist
+  \def\trivlist{\topsep=0.45\baselineskip\let\trivlist\stierlist\trivlist}%
+  % A bold label opening a proof paragraph is a run-in head.
+  \let\stierenddisplay\]%
+  \protected\def\]{\stierenddisplay\@ifnextchar\textbf{\par\stierproofhead\noindent}{}}%
+  \let\stierbold\textbf
+  \protected\def\textbf{%
+    \ifvmode\if@inlabel\else
+      \stierproofhead%
+    \fi\fi\stierbold}%
+  \def\smallskip{\if@inlabel\else
+    \ifvmode\stierproofhead\else\stiersmallskip\fi
+  \fi}}
+% Body center blocks use float spacing without a list or a trailing lineskip.
+\AfterEndEnvironment{abstract}{%
+  \renewenvironment{center}{\par\stiertablepenalty\if@nobreak\stierheadspace{\intextsep}\else\stiergap{\intextsep}\fi
+    \centering\ignorespaces}
+    {\par\nointerlineskip\stiertablepenalty\stiergap{\intextsep}}}
+\makeatother
+
+\captionsetup[table]{hypcap=false}
+\AtBeginEnvironment{equation}{\renewcommand{\HyperRaiseLinkDefault}{1.55\baselineskip}}
+\newcommand{\Title}{The optimal deterministic competitive ratio\\for online transportation}
+\newcommand{\ShortTitle}{Optimal ratio for online transportation}
+\author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com} \textperiodcentered{} Lean~4: \url{https://github.com/abenenson/online-transportation}, v1.0.0.}}
+\date{December 2026}
+\hypersetup{pdftitle={The optimal deterministic competitive ratio for online transportation},pdfauthor={Adam Benenson},pdflang={en-US}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\ALG}{\mathrm{ALG}}
+\newcommand{\lean}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+% Attach the outline entry to the unnumbered heading, even across a page turn.
+\patchcmd{\thebibliography}{\section*{\refname}}
+  {\section*{\texorpdfstring{\pdfbookmark[1]{References}{references}}{}\refname}}{}{\stierpatcherror}
+\raggedbottom
+\begin{document}
+\maketitle
+\begin{abstract}
+In online transportation each request must go immediately and irrevocably to a site with room. For every vector of positive integer capacities at $m$ sites, the optimal deterministic competitive ratio over metrics is $2m-1$. This settles the 1998 conjecture of Kalyanasundaram and Pruhs and improves Jeang's bound $1+\rho(m-1)$, with $\rho\simeq5.64$, for $m\ge2$. The matching work function algorithm uses the score given by Koutsoupias and Nanavati at scale one. Fix any feasible prefix and any optimal assignment of its requests. If that assignment uses $s$ sites, the algorithm pays at most $2s-1$ times its cost. By exchanging trips along a path, we find a free space whose score lets us charge the decision to the site the optimum chose for that request. Unit stars attain the bound. Lean~4 verifies the upper and lower bounds.
+\end{abstract}
+
+\section{Introduction}
+A driver arrives at $y$. Sending the driver to a free space $i$ costs $d(y,i)$ and commits that space forever. Suppose we could rearrange all the drivers among the spaces taken so far, including $i$. Call the least cost of this rearrangement the \emph{work}. The matching work function algorithm (Matching WFA) chooses a free space minimizing
+\[
+       d(y,i)+\text{work after adding }i .
+\]
+Only the calculation rearranges past drivers. The work term lets us exchange assignments along a path. The distance term lets us compare its far end with the site used by an offline optimum.
+
+\begin{theorem}[Online transportation]\label{main}
+Fix $m\ge1$ labelled sites in a pseudometric space and positive integer capacities $c_1,\ldots,c_m$. A single deterministic causal policy can implement Matching WFA at all lengths. Write $\ALG$ for the total distance paid and $\OPT$ for its offline minimum. For every minimizing tie choice, every prefix of length at most $\sum_j c_j$ and every minimum-cost assignment of that prefix using $s$ distinct site labels,
+\[
+                         \ALG\le (2s-1)\OPT .
+\]
+Empty input and zero optimum give zero online cost. For each capacity vector the least uniform deterministic factor over metrics is $2m-1$, with no additive allowance.
+\end{theorem}
+
+The algorithm needs neither $s$ nor the stopping time. Minimizing work alone can be costly. Nicoletti, Peserico and Scquizzato~\cite[Section~2]{nps} give a $2n-1$ lower bound for Permutation with $n$ spaces at just four sites on a line. Including the immediate distance lets us count sites instead. All copies at a site share a single potential.
+
+\subsection{One new driver, one free endpoint}
+Write $W$ for the old work and $W^+$ for the work after the choice. To see what a site $j$ can pay for, price a trip from $x$ to $k$ by the extra length of travelling from $j$ to $x$ via $k$,
+\[
+                     b_j(x,k)=d(x,k)+d(j,k)-d(j,x).
+\]
+This detour lies between zero and twice the trip length. It vanishes when $k$ is at $j$. Minimize the total detour over all feasible assignments of the prefix, allowing any occupied set. Denote the minimum by $V_j$. Deleting the last trip shows that $V_j$ can only increase.
+
+Take an old matching realizing $W$ and a new one realizing $V_j^+$. Starting with the new driver, follow a new edge to a space, the old edge backwards to its driver if occupied, then a new edge again. The path ends at a free space $k$. Switching its edges gives an offer for $k$ and a comparison for the old $V_j$. The only slot price left over is $d(j,k)$. Since $d(y,k)\le d(y,j)+d(j,k)$, the winning offer satisfies
+\begin{equation}\label{introstep}
+           d(y,i)+W^+-W \le 2d(y,j)+V_j^+-V_j .
+\end{equation}
+Now fix an optimum at the \emph{end} of the prefix. At each arrival use its assigned site for $j$. All the omitted increments at the other sites are nonnegative. If $J$ is the optimum's support, summing gives
+\[
+    \ALG+W_{\rm end}\le 2\OPT+\sum_{j\in J}V_j^{\rm end}
+                      \le 2\OPT+2(|J|-1)\OPT.
+\]
+Indeed, test every potential on that same optimum. Each trip vanishes in one test. The last saving comes from $W_{\rm end}\ge\OPT$, since the occupied spaces impose an extra constraint. This final subtraction gives the odd constant in Theorem~\ref{main}.
+
+\paragraph{Three sites online, two offline.}
+Put two spaces each at $0$ and $4$ and one at $-2$. The drivers arrive at $3/2,0,0,4$. The first two park at $0$. For the third, the scores are $2+7/2=11/2$ at $-2$ and $4+5/2=13/2$ at $4$, so the driver takes $-2$. Here \eqref{introstep} is tight for $j=0$. The work rises by two and $V_0$ rises from zero to four, the least detour once someone must park away from $0$. Thus $2+2=4$.
+
+The last driver parks at $4$ for free. The online assignment $(0,0,-2,4)$ costs $7/2$. Every optimum sends the first driver to $4$ and leaves the others at home, paying $5/2$ for $(4,0,0,4)$. The two sites in that optimum give a guarantee of three instead of five. The actual ratio is $7/5$.
+
+If we move the space at $-2$ to $20$, the third driver parks at $4$, bringing the bill to $11/2$ while the work is only $5/2$.
+
+\paragraph{When every additional site costs two.}
+In a three-leaf unit star with one space per leaf, start at the hub. Request the leaf taken, then the next leaf taken. Every legal policy pays $1+2+2$. Offline, both leaf requests stay home and the hub takes the remaining leaf for one. Here the factor five is exact. Section~\ref{exchange} shows how to obtain this obstruction even if each leaf has thousands of spaces.
+
+\subsection{Related work}
+\paragraph{The target.}
+The unit-capacity metric matching bound $2m-1$ and its star obstruction go back to Kalyanasundaram and Pruhs~\cite{match} and Khuller, Mitchell and Vazirani~\cite{kmv}. Kalyanasundaram and Pruhs~\cite{survey} asked whether the same factor holds with arbitrary capacities. We use the formulation in Harada and Itoh~\cite[Conjecture~1]{hi} and Arndt et al.~\cite[Conjecture~1]{ampu}. The comparison here gives both sides identical supplies. Balance in~\cite{aug} achieves a constant factor with twice the offline supply.
+
+\paragraph{The rule.}
+Koutsoupias and Nanavati~\cite[Definition~1]{kn} give the score $d+\gamma W$ for matching on a line. We use their ordinary work function algorithm at $\gamma=1$ on labelled copies. Retrospective (Permutation) minimizes work alone. In \eqref{introstep} the selected driver's distance appears with coefficient one. Dropping it loses the charge for the actual trip. Proposition~1 of~\cite{kn} already states exponential growth for $0\le\gamma<1$ and a linear lower bound at $\gamma=1$. Our analysis concerns the support of a prefix optimum, including the exact worst factor at $\gamma=1$ and constructions with strict site comparisons.
+
+\paragraph{General metrics.}
+For arbitrary request locations, Harada and Itoh~\cite[Theorem~31]{hi} give $8m-5$ in the ICALP version. Theorem~29 gives $4m-3$ for unit supplies and requests at sites. Their journal abstract reports $8m-13$ for transportation~\cite{hi}, a formula relevant only for $m\ge2$. Arndt, Moseley, Pruhs and Uetz~\cite[Theorem~2]{ampu} obtain $8m-7$, and Seth, Das and Raghvendra~\cite[Theorem~1]{sdr} obtain $6.6604m-2.89$. Jeang~\cite[Eq.~(5), Theorem~1]{jeang} proves $1+\rho(m-1)$ for $m\ge2$ distinct facilities, positive integer capacities and any feasible length in a metric, where
+\[
+   A=2/\ln 2,\qquad K=3/\ln(25/8),\qquad
+   \rho=2\left(A-\frac{A-K}{9-2K}\right)\simeq5.64 .
+\]
+For one site the assignment is forced. For more sites Theorem~\ref{main} replaces this coefficient by two and also allows the support to vary with the prefix.
+
+\paragraph{Geometry.}
+On the line the worst ratio of Matching WFA grows linearly in $m$ (Theorem~\ref{line}). Robust Matching behaves differently. For fixed $t>1$ and fixed doubling dimension bound $d$, Das and Raghvendra~\cite[Theorem~1.1]{dr} prove $O(\log^2 m)$ for $d=1$, including the real line, and $O(m^{1-1/d})$ for $d>1$, with arbitrary positive capacities. Section~\ref{machine} compares the two path costs.
+
+The proof below shows where the scale restriction $\gamma\ge1$ enters. Section~\ref{machine} computes the offers. Sections~\ref{sharp}--\ref{game} ask which examples, histories and supplies force the constants. Sections~\ref{prices} and~\ref{ultra} change the costs and the geometry, respectively. Section~\ref{verification} locates the formal results.
+
+\section{The exchange and the sharp factor}\label{exchange}
+Each site $j$ has a known position and $c_j$ individually labelled slots there. Positions may coincide. We use a site or slot as a distance argument to mean its position. The distance is nonnegative, symmetric, zero on the diagonal and satisfies the triangle inequality. The sequence $X$ lists the requests in arrival order. An assignment injects its indices into slots and costs the sum of the corresponding distances. A policy sees the past requests and its own earlier choices, then the current request. It is legal if it always chooses a fresh slot through total capacity. Both bills cover the same prefix.
+
+For a set $A$ of $|X|$ slots write $W_X(A)$ for the minimum cost of a bijection onto $A$. Write $Xy$ for extension by $y$, and $A+i$ for adjoining a fresh slot. Given the actual occupied set $A$, the scaled rule minimizes
+\begin{equation}\label{score}
+                 d(y,i)+\gamma W_{Xy}(A+i),\qquad i\notin A .
+\end{equation}
+All minima exist by finiteness. A fixed order of labels breaks ties deterministically, yielding one policy for every horizon with the given instance and scale. Induction gives legality for any minimizing choices, since a slot remains before every admissible extension.
+
+\begin{theorem}[Scale and support]\label{scaled}
+For $\gamma\ge1$, every policy minimizing \eqref{score} satisfies, on every feasible prefix and for each optimum of support size $s$,
+\[
+            \ALG\le [1+(s-1)(\gamma+1)]\OPT .
+\]
+For $s\ge1$ the coefficient is at least $2s-1$, with equality exactly when $s=1$ or $\gamma=1$.
+\end{theorem}
+
+For $\gamma>1$ this is only an upper bound. With two sites the sharp uniform factor stays three for every $\gamma\ge0$. With four, it must grow with $\gamma$ if capacities may vary (Appendix~\ref{weights}).
+
+\subsection{Switching two matchings}
+Take nonnegative edge costs $e(x,k)$ and write $C$ for their sum on a matching. In Figure~\ref{path}, $M$ assigns $X$ onto $A$ and $N$ assigns $Xy$ onto some set $B$. Starting at $y$, follow $N$ forward and $M$ backward alternately, stopping at the first slot unused by $M$. This component is a path because each vertex has at most one incident edge of each color and $y$ has degree one. Every old row has degree two, counting parallel edges. Thus the path ends on a slot $k\in B\setminus A$. Give the path's $N$ edges to $M$ and its $M$ edges to $N$. The resulting assignments $P$ of $Xy$ and $Q$ of $X$ have images $A+k$ and $B\setminus\{k\}$ respectively, and
+\begin{equation}\label{switch}
+                         C(P)+C(Q)=C(M)+C(N).
+\end{equation}
+The second image matters when access to sites is restricted. Every slot of $Q$ belonged to $N$, even if $M$ used sites unavailable to $N$.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.08cm,y=1cm,every node/.style={font=\small}]
+\foreach \u/\name in {0/$y$,2/$x_1$,4/$x_2$}{
+ \node[circle,draw=ink,minimum size=7mm] (x\u) at (\u,0) {\name};}
+\foreach \u/\name in {1/$a$,3/$b$,5/$k$}{
+ \node[draw=ink,fill=softbg,minimum size=7mm] (s\u) at (\u,-1.1) {\name};}
+\draw[accent,very thick,-Stealth] (x0)--(s1);
+\draw[accent,very thick,-Stealth] (x2)--(s3);
+\draw[accent,very thick,-Stealth] (x4)--(s5);
+\draw[warm,thick,dashed,-Stealth] (s1)--(x2);
+\draw[warm,thick,dashed,-Stealth] (s3)--(x4);
+\draw[accent,very thick,-Stealth] (6.1,-.22)--(7,-.22) node[right,ink]{new matching $N$};
+\draw[warm,thick,dashed,-Stealth] (6.1,-.88)--(7,-.88) node[right,ink]{old matching $M$};
+\end{tikzpicture}
+\caption{An offer for the free endpoint $k$. Read from left to right. The solid edges replace the dashed ones in the old matching. At $a$ and $b$ the slot prices cancel. Only $k$ changes the occupied set.}\label{path}
+\end{figure}
+
+\begin{lemma}[One step]\label{one}
+Define $V_j(X)$ as the minimum over all injections of the sum of
+\[
+       b_j(x,k)=\gamma d(x,k)+d(j,k)-d(j,x).
+\]
+For $\gamma\ge1$ each $V_j$ is nondecreasing under extension. For any winner $i$ of \eqref{score} and every site $j$,
+\[
+   d(y,i)+\gamma\bigl(W_{Xy}(A+i)-W_X(A)\bigr)
+        \le 2d(y,j)+V_j(Xy)-V_j(X).
+\]
+\end{lemma}
+\begin{proof}
+Triangle inequalities put $b_j(x,k)$ between $(\gamma-1)d(x,k)$ and $(\gamma+1)d(x,k)$. Nonnegativity permits deletion of the newest row to prove monotonicity. Choose $M$ attaining $W_X(A)$ and $N$ attaining $V_j(Xy)$. Apply \eqref{switch} with ordinary distances. Testing $Q$ in the old minimum gives
+\begin{align*}
+ V_j(Xy)-V_j(X)
+ &\ge \gamma(C(N)-C(Q))+d(j,k)-d(j,y)\\
+ &\ge \gamma(W_{Xy}(A+k)-W_X(A))+d(j,k)-d(j,y).
+\end{align*}
+The first line cancels every old row term and every common slot term. Add $2d(y,j)$ to cover $d(y,k)$ by the triangle inequality. The minimizing score is at most the resulting offer for $k$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{scaled}]
+Fix a final optimal injection $a$ and its support $J$. At step $r$ use the site of $a(r)$ in Lemma~\ref{one}, even if the online policy has exhausted that site. Enlarge the potential increment to the sum over $J$. Work and all the potentials start at zero, so at the final prefix $X$ with occupied set $A$,
+\[
+              \ALG+\gamma W_X(A)\le 2\OPT+\sum_{j\in J} V_j(X).
+\]
+This argument requires no optimality of $a$ on shorter prefixes. Test all final minima on $a$. A trip of length $d$ contributes $(\gamma-1)d$ at its own site and at most $(\gamma+1)d$ at each other site. Thus the right side is at most $s(\gamma+1)\OPT$. Subtract at least $\gamma\OPT$ on the left. The excess coefficient over $2s-1$ is $(s-1)(\gamma-1)$.
+
+For the empty assignment both sums vanish, even though the displayed coefficient at $s=0$ is negative. For nonempty input with zero optimum the same inequality forces zero cost. With one supporting site it forces exact optimality at every scale covered by the theorem.
+\end{proof}
+
+\paragraph{Coincident sites.}
+One may replace $s$ in Theorem~\ref{scaled} by the number of zero-distance classes of the supporting sites. Choose one representative per class. Distances to any point agree throughout a class, so the representative gives the same direct charge in Lemma~\ref{one} and the same own-site saving in the final test. Sum only its increments for that class.
+
+\subsection{A lower bound for each supply vector}
+\begin{proof}[Completion of Theorem~\ref{main}]
+Set $\gamma=1$ and use $s\le m$. Since $2m-1$ is positive, the uniform inequality holds against every feasible comparator. Conversely fix the capacities and put the sites on the leaves of a unit star. Consider any deterministic legal policy. Request $c_j-1$ copies at each leaf $j$. A single diversion loses against a zero-cost assignment, defeating every finite factor. Otherwise one slot remains at each leaf.
+
+Request the hub, then request the leaf just taken until all slots have gone. Each response exhausts a fresh leaf, so the online cost is $1+2(m-1)$. Give each leaf request its own site and the hub the last leaf taken. The hub costs at least one in every assignment, so this bill of one is optimal. For $m=1$ the hub alone follows the preload. For a fixed deterministic policy this procedure specifies a single word.
+\end{proof}
+
+\section{Computing all offers in one graph}\label{machine}
+The mathematical rule asks for a matching for each free slot. Its implementation retains the old prefix and just one optimal matching $M$ onto the actual set $A$. Keep a counter at each site, with the occupied copies numbered consecutively from the first. The empty matching and zero counters initialize this state.
+
+\begin{theorem}[Residual implementation]\label{res}
+For any real $\gamma$ and valid state after $n$ requests with capacity remaining, one step selects a minimizer and restores the invariant within $256((n+1)m+m^3)$ charged operations in the indexed model below. For each free slot $i$ at site $v$ the work difference $W_{Xy}(A+i)-W_X(A)$ is the shortest distance to $v$ in the same residual graph.
+\end{theorem}
+\begin{proof}
+Use $m$ vertices and initial distances $d(y,u)$, equivalent to arcs from an extra source. For each row $r$ matched at $u$ offer every target $v$ the signed arc
+\[
+           u\longrightarrow v,\qquad
+           d(x_r,v)-d(x_r,u).
+\]
+Keep a cheapest witness row for each ordered pair, leaving the entry absent for an empty source. A simple cycle moves distinct rows to one another's slots. Its cost is nonnegative by optimality of $M$. Splitting at repeated vertices proves this for every closed walk. Thus a shortest walk exists with at most $m-1$ displacements.
+
+For a simple path ending at $v$, give $y$ the old slot of the first witness, each witness the old slot of the next and the last witness slot $i$. With no displacements give $y$ slot $i$ directly. This realizes the path cost as an increase of matching cost. Conversely overlay $M$ with a minimum matching onto $A+i$. Their path from $y$ must terminate at $i$. All remaining cycles have nonnegative change by optimality on $A$. Projecting the path to sites and replacing arcs by cheapest witnesses can only lower its cost. These two comparisons prove the identity for every free endpoint, including one at a partially occupied site.
+
+Write $E(u,v)$ for the retained arc cost. Starting at $D_0(v)=d(y,v)$, perform synchronous rounds
+\[
+ D_{h+1}(v)=\min\left\{D_h(v),\ \min_{u:\,E(u,v)\ {\rm present}}
+                   \bigl(D_h(u)+E(u,v)\bigr)\right\},
+\]
+ignoring an empty inner list. Keep the incumbent on ties. By induction the label after round $h$ gives the least cost with at most $h$ displacements, and among such minimizers uses the fewest. Indeed an improvement over the old label requires all $h+1$ arcs. The final witness is simple since a repeated vertex permits a nonincreasing deletion. Store its rows in reverse order by sharing list tails.
+
+Scan sites with room for a minimum of $d(y,v)+\gamma D_{m-1}(v)$. This removes the common term $\gamma W_X(A)$ from \eqref{score}. Emit the next unused copy there, increment its counter and perform the path rotation on $M$. The identity proves optimality of the saved matching. Old online choices remain intact. Induction therefore implements one causal policy.
+
+\paragraph{Accounting.}
+Charge one unit for an exact distance query, real addition, subtraction, multiplication or comparison, index or counter operation, indexed read or write, branch or constant-size record or list operation. Retain prefix arrays across arrivals. A materialized table costs one initialization plus four units per entry beyond its body. A sweep costs one setup beyond its initial value and the indicated padded charge per index. The per-item allowances below define the cost model. Lean verifies the matching algorithm and the sum of these charges. The justification of each allowance is an informal count of primitive operations.
+\begin{align*}
+ \text{Arc witnesses}\quad &1+m(1+5m+1+32n+4),\\
+ \text{Labels and rounds}\quad &1+8m+(m-1)(1+m(2+32m+4)+2),\\
+ \text{Endpoint scan}\quad &2+32m,\\
+ \text{State update}\quad &16(n+1)+16(m-1)+16 .
+\end{align*}
+For each target initialize a column of missing entries and scan $n$ old rows. The 32 units per offer cover fetching two rows, computing two differences, comparing and updating with loop control. The same allowance covers a relaxation with one shared list cell or a comparison of two endpoint keys. The last line allows copying and extending the prefix, two traversals of the displaced rows and fixed control. The terms involving $n$ total $32mn+16n\le48mn$. In the remaining terms bound $m-1$ by $m$ and $1,m,m^2$ by $m^3$. Their coefficients sum to less than $256$, as required. This is a charge for one saved-state transition. It gives neither bit complexity nor a runtime for compiled proof assistant code.
+\end{proof}
+
+\paragraph{Comparison with Robust Matching.}
+On an augmenting path let $a$ total the added lengths and $b$ the removed lengths. Raghvendra's Robust Matching~\cite[Section~2]{rag} minimizes the $t$-net cost $ta-b$ and pays the direct distance to the chosen endpoint. Here the arcs sum with the initial edge to $a-b$. We minimize $d(y,i)+\gamma(a-b)$ for $\gamma\ge0$, so the direct trip participates in choosing the endpoint. Scaling the work difference multiplies both parts of the exchange.
+
+\section{Sharpness at prescribed support}\label{sharp}
+A worst case at full capacity might leave open a better guarantee when some sites never appear in an optimum. We can specify in advance exactly which sites the optimum will use.
+
+\begin{theorem}[Selected leaves]\label{leaves}
+For any positive supplies and any nonempty set $J$ of $s$ sites there is a metric on which, for each $\gamma\ge0$, every minimizing policy has an input of length $\sum_{j\in J}c_j$ with online cost $2s-1$. Every optimum costs one and has support exactly $J$.
+\end{theorem}
+\begin{proof}
+Use a star with arms one on $J$ and $2+2s$ elsewhere. Preload only $J$, leaving one free slot at each selected leaf. Local service has score zero and every other site costs positive distance. Request the hub, then the most recently taken leaf, for $s$ arrivals including the hub. Before each choice, the requests including the new one are precisely the old occupied positions plus the hub, with multiplicities. The work for a candidate leaf is its radius. Match equal positions for the upper bound and take the difference of the two sums of distances to the hub for the lower bound. A remaining selected leaf minimizes both distance and work, and any outside leaf is strictly farther. Thus the online bill is $1+2(s-1)$. Every optimum stays inside $J$ and fills it.
+
+For an arbitrary legal policy the same construction yields either a positive bill against zero on the preload or a bill at least $2s-1$ against one. If it escapes during the chase, complete the word with distinct selected leaves not yet requested since the preload, reserving one for the hub. The escape alone suffices. This argument will also apply when the price of changing leaves differs from two.
+\end{proof}
+
+\subsection{Strict choices on a line}
+Symmetry makes all remaining selected leaves equally attractive in the star. The following family separates the effect of a tie from the cost of following the rule.
+
+\begin{theorem}[Line witnesses]\label{line}
+Fix positive supplies, $s=t+1\le m$, $\gamma\ge0$ and $0<\varepsilon<1$. There are distinct sites on the real line such that every minimizing policy admits a prefix on which each chosen site strictly beats every other available site. With unit supplies even the slot choices are strict. All optima use exactly the first $s$ sites and cost one. The online cost is
+\[
+          1+2(1-\varepsilon)\sum_{h=0}^{t-1}
+                         \left(\frac{2}{1+\gamma}\right)^h .
+\]
+
+\end{theorem}
+\begin{proof}
+Index sites from zero here. Set $z=2/(1+\gamma)$ and $q_k=(1-\varepsilon)\sum_{h<k}z^h$, starting at $q_0=0$. Place site zero at $-1$, sites $1,\ldots,t$ at $q_1,\ldots,q_t$ and later sites $j$ at $q_j+q_t+2$. These last positions exceed $2q_t+1$. Preload the first $s$ sites to one remaining copy each. At every preload step a local choice gives zero score and every different site has positive immediate cost.
+
+Now request $q_0,q_1,\ldots,q_t$ in order. We claim that the successive destinations are $q_1,\ldots,q_t,-1$. Just after seeing $q_k$, assuming the earlier choices, the multiset of requests equals the multiset of occupied positions before the decision plus a single zero. Thus for any candidate position $v$ the new work is $|v|$. Match equal positions and send the extra zero to $v$ for the upper bound. For the reverse bound take the absolute difference of the two sums of coordinates.
+
+At $q_k$ the score for $-1$ is $q_k+1+\gamma$. A remaining positive site $v$ has score $(1+\gamma)v-q_k$, strictly increasing in $v$. When $k<t$, the first such position wins because
+\[
+      (1+\gamma)q_{k+1}=2q_k+(1+\gamma)(1-\varepsilon)
+                         <2q_k+1+\gamma .
+\]
+At $k=t$ every remaining positive site exceeds $2q_t+1$ and loses to $-1$. Travel to the right totals $q_t$ and the return costs $q_t+1$. The prefix now fills the first $s$ sites. Using any later site costs more than one, since all requests are at most $q_t$. On the first $s$ sites the work calculation for $-1$ proves optimal cost one.
+\end{proof}
+
+At $\gamma=1$ we have $q_t=t(1-\varepsilon)$. Hence the supremum of positive-optimum ratios with forced site choices and optimum support size $s$ is $2s-1$, by Theorem~\ref{main}. This includes $t=0$, when the sum is empty. Copies at one site may still tie. For $0\le\gamma<1$, taking $\varepsilon=1/2$ and $s\ge2$ gives at least $1+z^{s-2}$ with $z>1$. Thus moving the coefficient below one can destroy any uniform linear guarantee in the number of sites.
+
+For fixed $\gamma>1$ the same examples stay below $1+2(\gamma+1)/(\gamma-1)$, which is five at $\gamma=3$. Indeed $z<1$ and the finite sum is strictly below $1/(1-z)$, including when it is empty. Koutsoupias and Nanavati~\cite[after Proposition~1]{kn} report indications in favor of a weight near three on the line. Appendix~\ref{weights} shows how a different line construction forces large losses as the weight grows.
+
+\section{What the occupied set forgets}\label{memory}
+The residual algorithm saves an entire assignment. To see why some information about earlier requests matters, give a policy its occupied slots for free. A state map assigns a value to each request history. Call it faithful if, for any two histories of equal length below capacity with the same occupied slots and the same state, the policy gives the same next slot for every common next request. This condition concerns replies only. It imposes no particular update rule.
+
+\begin{theorem}[Distinguishable histories]\label{states}
+For each $m\ge2$ there is a unit-supply star on which every legal deterministic policy satisfying the support guarantee of Theorem~\ref{main} has ${m-1}$ one-request histories with the same occupied set and pairwise different replies to one common request. Faithfulness restricted to arm histories and next requests on the star suffices to separate them.
+\end{theorem}
+\begin{proof}
+Put one site at the center and one at the end of each of $m-1$ unit arms. Requests may lie anywhere on the arms. In the maximum norm on $\mathbb R^{m-1}$ the point at distance $u$ along arm $b$ has coordinate $u$ at $b$ and $-u$ elsewhere. Distances along an arm are differences and between arms are sums.
+
+Start at distance $2/5$ along arm $b$. A singleton optimum uses one site, forcing the exact cost $2/5$ at the center. Now request the center. The answer must be leaf $b$. Indeed, if it were another leaf $k$, request $k$ next. The remaining trip costs two, giving $2/5+1+2=17/5$. Offline send the first request to $b$ and serve the others locally for $3/5$ in total. With three unit slots used, the guarantee permits at most $5(3/5)=3$. When there is just one arm, the second choice is already forced. The common center request therefore recovers $b$ from the reply.
+\end{proof}
+
+Already at three sites, occupancy alone fails for the support guarantee. This rules out even the fixed request rankings of Harada and Itoh~\cite[Definition~6]{hi}, which choose the highest-ranked free site. For the uniform factor $2m-1$ it suffices on exactly this star. Appendix~\ref{state} gives the ranking and two upper bounds for Matching WFA, one for a single reply and another for all continuations.
+
+\section{Changing one capacity}\label{game}
+We next fix both the metric and the allowed requests. The best uniform factor can then change with the supply vector, even though the worst case over all metrics is independent of it.
+
+For this comparison take distinct metric sites. A request specifies a vector $x$ of nonnegative distances satisfying $|x_i-x_j|\le d(i,j)\le x_i+x_j$. Fix a set $U$ of allowed vectors including every site row $d(i,\cdot)$. The \emph{value} is the least $R\ge1$ for which a deterministic policy serves all admissible words from $U$ legally and within $R$ times every feasible bill. A \emph{free-set} policy gives identical replies whenever the current vector and set of sites with room agree, even across different history lengths. This restriction is on all histories below capacity and next vectors, including those outside $U$. The free-set value restricts the minimum to such policies. The restriction hides multiplicities as well as history.
+
+Harada, Itoh and Miyazaki~\cite[Definition~3.1, Corollary~3.1]{him} study Most Preferred Free Servers (MPFS). A request fixes a ranking, and the highest available site wins. They transfer competitive guarantees from unit capacities to a common capacity and back. A free-set policy here can choose jointly from each available set without a consistent ranking. We vary only the central capacity and restrict the request set.
+
+\begin{theorem}[Five points]\label{five}
+On the line take sites $-4,0,4$, supplies $(1,c,1)$ with integer $c\ge1$, and requests from $\{-4,-1,0,1,4\}$. The value is three for $c=1$ and $7/2$ for $c\ge2$. The free-set value is $13/3$ for every $c$. Capacity dependence of the unrestricted value first occurs at three sites.
+\end{theorem}
+
+\subsection{Two reductions and the two-site calculation}
+For a legal strategy it suffices to prove the upper bound on full words. Given a comparator on a shorter word, append a request at each of its unused slots. This leaves its cost unchanged and can only increase online cost. Conversely, a lower bound for smaller positive supplies transfers to larger ones. First request the extra copies at home. Any finite guarantee forces all of them to stay there. Continuing the strategy from this fixed history simulates the reduced instance and preserves dependence on the free set alone.
+
+On a full word let $\ell$ be the last site taken online. It was available throughout. To compare an online choice $i$ with any offline choice $j$, it is enough to show on each row that
+\begin{equation}\label{rows}
+            x_i+d(\ell,i)\le R x_j+d(\ell,j).
+\end{equation}
+Summing cancels the site terms because both sides fill every slot. A choice $i=\ell$ satisfies this test by the triangle inequality, as does any local choice with $x_i=0$.
+
+One site has value one. For two sites a distance $D>0$ apart both values are
+\[
+             R=\sup_{x\in U}\frac{\min(x_1,x_2)+D}{\max(x_1,x_2)} .
+\]
+The denominator is positive and the fractions lie in $[1,3]$ by the vector inequalities. Choose a nearest free site with fixed ties. For $i\ne\ell$, we have $x_i\le x_\ell$. Only $j=\ell$ needs checking in \eqref{rows}, and this is precisely the defining bound. For the reverse, reduce to one slot each. Request $x$ and then the chosen site. Online pays at least $\min(x_1,x_2)+D$ and the other assignment costs at most $\max(x_1,x_2)$. This proves the formula even if the supremum is never attained.
+
+\subsection{How to choose between the two endpoints}
+Call $-1,0,1$ interior. Both strategies choose a nearest free site with fixed ties except when the free set consists of both endpoints and the current request $y$ is interior. Each $-1$ votes for the left endpoint, each $1$ for the right, and zero abstains. The unrestricted strategy takes the endpoint with more votes in the entire prefix including $y$. Break a tie by the current vote, defaulting to the right. The free-set strategy uses only the current vote with the same default.
+
+\begin{proof}[Upper bounds in Theorem~\ref{five}]
+Use the claimed $R$ for the relevant strategy, always at least three. While the center has room, a choice away from it must be local. For a center choice with $\ell$ an endpoint, write $a=x_0$ for the distance to the center. We have $a\le x_\ell$ and $4\le a+x_\ell$, so $a+4\le3x_\ell$. This gives \eqref{rows} for $j=\ell$. For the other endpoint use $a\le x_j+4$ and endpoint separation eight. For $j=0$ the test is immediate. After the center fills, a sole remaining endpoint is $\ell$, and an endpoint arrival with both free is local.
+
+The only outstanding case occurs when the first $c$ requests all took the center and the next request $y$ triggers a vote. All $c+1$ requests are interior, since either endpoint would have taken itself. Let $i$ win the vote and $\ell$ be the other endpoint. Write $M$ for the number of nonzero interior requests so far, $v$ for the indicator that $y$ votes for $i$, and $L=2$ if $\ell$ has any votes, $4$ otherwise. Relative to sending all these requests to the center, sending one to an endpoint costs an extra two for a supporting vote and four for either zero or an opposing vote. For instance, going from $-1$ to $4$ costs five in place of one.
+
+Let $z$ be the final request and $j$ its offline site. The first $c+1$ online trips cost $M+4-2v$. Offline must fill every slot other than the one reserved for $z$. Since $z_\ell\le z_j+d(j,\ell)$, the following comparisons suffice after charging $z_j$ to both bills.
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Reserved site $j$ & Online upper bound less $z_j$ & Offline lower bound less $z_j$\\
+\midrule
+$\ell$ & $M+4-2v$ & $M+2$\\
+$0$ & $M+8-2v$ & $M+2+L$\\
+$i$ & $M+12-2v$ & $M+L$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows need at most factor three. So does the last if $L=4$. For $L=2$ we need
+\[
+                         M+12-2v\le R(M+2).
+\]
+A vote for $\ell$ gives $M\ge1$, enough for $13/3$. With history, $i$ must also have a vote, so $M\ge2$, enough for $7/2$. If $c=1$ these two votes exhaust the two arrivals. The current vote broke their tie, giving $v=1$ and $12\le3\cdot4$. This accounts for the entire difference between the two unrestricted values.
+\end{proof}
+
+\subsection{Words forcing the three constants}
+\begin{proof}[Lower bounds in Theorem~\ref{five}]
+Whenever an endpoint $i$ is taken early, the adversary can request $i$ next. This costs at least four more, or eight if the center is full. In particular any strategy beating the claimed factors must assign an initial $\pm1$ to the center. Otherwise this continuation costs at least seven in all against a bill of one.
+
+For $c=1$ start with $0,0$. The first must stay home against zero. Let $i$ take the second. Request $i$ to force $4+8$ against four, by moving one zero to the other endpoint. For a free-set rule, determine its reply $i$ to zero with only the endpoints free. Start instead at the interior point of sign opposite to $i$, then request $0,i$. The middle reply is unchanged. Online pays $1+4+8$ against three by sending the first request to the opposite endpoint and the last two home.
+
+For $c=2$ begin with $1,-1$. If the second goes to an endpoint, request it. The bill is at least $1+3+4$ against two. Otherwise both take the center. Request zero and then the endpoint $i$ taken for zero. Online pays $2+4+8=14$. Offline send the interior voter for the other endpoint there, the other voter and zero to the center, and $i$ home, for $3+1=4$. Padding at the center transfers the bounds to all larger supplies. Together with the two-site formula this proves minimality.
+\end{proof}
+
+Matching WFA itself attains the unrestricted value for every minimizing tie choice. It can disagree with the majority when the current voter is in the minority. Appendix~\ref{voting} explains why the last row of the table still suffices.
+
+\section{Directed trips, marginal charges and opening fees}\label{prices}
+What did the path argument use about distance? A site price must cover the difference between two offers for the new row. After subtracting a row price, every shifted edge must remain nonnegative. A four-entry inequality supplies both properties without requiring a metric on the requests.
+
+Let $h(x,j)\ge0$ be the service cost of request $x$ at site $j$. Fix $\alpha\ge1$ and assume for all requests $x,y$ and sites $j,k$ that
+\begin{equation}\label{quad}
+       h(x,k)\le h(x,j)+\alpha h(y,j)+h(y,k).
+\end{equation}
+For example, let $h(x,j)=d(x,j)$ in a directed metric with zero diagonal, positive off-diagonal distances, the triangle inequality and $d(u,v)\le\alpha d(v,u)$ for all ordered pairs. Route from $x$ through $j,y$ to $k$, reversing the middle distance at cost at most $\alpha$ times its reverse. Symmetric metric costs allow $\alpha=1$.
+
+At site $j$ let $0\le w_{j,1}\le\cdots\le w_{j,c_j}$ be marginal charges. For an assignment $a$ with site loads $n_j$ and support $J$, write $j_r$ for the assigned site of row $r$. We distinguish two bills,
+\[
+ B(a)=\sum_r h(x_r,j_r)+\sum_j\sum_{q=1}^{n_j}w_{j,q},
+ \qquad F(a)=B(a)+\sum_{j\in J} f_j ,
+\]
+where $f_j\ge0$ is paid once, at first use. In the rule and its auxiliary matching use labelled edge costs $e(x,i)=h(x,k)+w_i$ for slot $i$ at $k$. Denote their sum by $C$, and the minimum on an exact image by $W$. Minimize
+\begin{equation}\label{bid}
+                       e(y,i)+\alpha W_{Xy}(A+i)
+\end{equation}
+over free slots at eligible sites. The eligibility test below includes the current request.
+
+\begin{theorem}[Two bills]\label{bills}
+With all sites eligible, every minimizing policy pays at most $[1+(s-1)(\alpha+1)]$ times each optimum for $B$ using $s$ sites. For $F$, define on each prefix
+\[
+  L(X)=\min_a\bigl(B(a)+\max_{j\in\mathrm{supp}(a)} f_j\bigr)
+       \qquad(\max\varnothing=0)
+\]
+over injections. Admit exactly $E(X)=\{j:f_j\le L(X)\}$. A legal minimizing policy exists in both cases. On every nonempty feasible prefix each threshold minimizer pays at most
+\[
+                 [1+(|E(X)|-1)(\alpha+1)]F(a)
+\]
+for every injection $a$. Replacing $|E(X)|$ by $m$ gives a uniform bound. The empty bills vanish.
+\end{theorem}
+
+\subsection{Prices for the exchange}
+Replacing a chosen slot by a cheaper free copy at its site saves the charge difference both in the immediate term and in work, by relabelling bijections in both directions. Thus a winner uses a cheapest remaining copy. Regardless of ties the actual $C$ equals $B$. For any comparator $B\le C$, with equality attainable by relabelling each site's load onto its first copies. This preserves support and allows the use of $C$ in computing $L$.
+
+For each comparison site $j$ define the site and row prices
+\[
+ g_{jk}=\sup_x(h(x,k)-h(x,j)),\qquad
+ p_j(y)=\max_k(g_{jk}-h(y,k)).
+\]
+We need these prices only on nonempty inputs. A fixed $y$ in \eqref{quad} bounds the supremum, and $g_{jj}=0$. For every $k$,
+\[
+             -\alpha h(y,k)\le g_{jk}-p_j(y)\le h(y,k).
+\]
+The upper bound follows from the maximum. For the lower, apply \eqref{quad} through $k$ to obtain $h(x,l)-h(x,j)\le g_{jk}+\alpha h(y,k)+h(y,l)$. Take the supremum over $x$, subtract $h(y,l)$ and maximize over $l$.
+
+Use the shifted edge and direct charge
+\[
+ b_j(y,i)=\alpha e(y,i)+g_{jk}+w_i-p_j(y),
+ \qquad u_j(y)=h(y,j)+p_j(y)
+\]
+for $i$ at $k$. The price bounds give $0\le b_j\le(\alpha+1)e$ and $u_j\ge0$. At $j=k$ there is exact cancellation,
+\begin{equation}\label{own}
+             u_k(y)+b_k(y,i)=(\alpha+1)e(y,i).
+\end{equation}
+
+\begin{lemma}[An interval of eligibility]\label{interval}
+Put $D(X)=C(\text{online on }X)+\alpha W_X(A)$. Fix a comparator $a$ on $X$ with support $J$ and an earlier prefix $Z$. If all of $J$ was eligible at each step after $Z$ through $X$, then
+\[
+                 D(X)-D(Z)\le(\alpha+1)|J| C(a).
+\]
+The bill on the right covers the entire prefix $X$.
+\end{lemma}
+\begin{proof}
+Minimize the sum of $b_j$ over injections restricted to $J$ to define $V_j$ for this proof. Such injections exist on every prefix by restriction of $a$. The minima are nonnegative and nondecreasing. Repeat the switch \eqref{switch} with edge costs $e$, an old optimal work matching and a new minimizer for $V_j$. The comparison left for the old prefix still uses only $J$, and the free endpoint $i$ at $k\in J$ is eligible. Thus
+\[
+  \Delta V_j\ge\alpha\bigl(W_{\rm new}(A+i)-W_{\rm old}(A)\bigr)
+                           +g_{jk}+w_i-p_j(y).
+\]
+Adding $u_j(y)$ covers the endpoint's immediate cost since $h(y,j)+g_{jk}\ge h(y,k)$. The winning bid gives $\Delta D\le u_j(y)+\Delta V_j$.
+
+Take $j$ from $a$ row by row on the interval. As before, sum increments over $J$, drop the nonnegative starting potentials and test the final ones on $a$. We may add the missing direct charges on $Z$ because they are nonnegative. Equation~\eqref{own} combines each direct charge with one shifted edge. Each of the remaining $|J|-1$ terms costs at most $(\alpha+1)e$ as well.
+\end{proof}
+
+\begin{proof}[Proof for marginal charges]
+All sites are eligible, so fixed ties give a legal policy. Use Lemma~\ref{interval} from the empty prefix with a relabelled $B$ optimum. Work is at least the optimal $B$, since each labelled assignment costs at least its load bill. Subtracting $\alpha$ times this optimum gives the first factor in Theorem~\ref{bills}. The empty bill is zero.
+\end{proof}
+
+\subsection{Why an opening fee changes the proof}
+A first-use fee followed by free copies is a decreasing marginal schedule. With metric service, no marginal charges and enough room at every site this is the opening and connection cost of online facility location~\cite{mey}, with openings restricted to the given sites. Instead of putting the fee on a labelled edge, the threshold admits a site once the prefix can justify its fee. For example, use metric costs, unit capacities and no marginal charges. Request each of two sites once, with fees two and three. At the full prefix the threshold is three, while the minimum total bill is five. Admission uses the largest fee and the bill counts both.
+
+\begin{proof}[Proof for opening fees]
+Deleting the newest row only lowers or preserves both terms defining $L$, so eligibility persists. A minimizer for $L$ uses only eligible sites. Their capacity therefore accommodates the new prefix, leaving a free eligible slot before each decision. Fixed ties give existence.
+
+Set $H(b)=\sum_j(b-f_j)_+$, where $r_+=\max(r,0)$. We claim
+\begin{equation}\label{budget}
+                         D(X)\le(\alpha+1)H(L(X)).
+\end{equation}
+Induct on length, starting with zero. Choose a relabelled minimizer $a$ for $L(X)$ and let $J$ be its support, $p=\max_{j\in J} f_j$. Thus $L(X)=p+C(a)$. Go back to the last proper prefix $Z$ with $L(Z)<p$, or take the empty prefix if there is none. All of $J$ is eligible after $Z$. By induction and monotonicity of $H$, $D(Z)\le(\alpha+1)H(p)$, also true for empty $Z$. From $p$ to $L(X)$ each summand indexed by $J$ grows by $C(a)$. This gain covers Lemma~\ref{interval} and proves \eqref{budget}.
+
+Let $E$ be the current eligible set and $P=\sum_{j\in E}f_j$. Persistence bounds the actual opening bill by $P$. Also $L\le W+P$ by testing the auxiliary matching. Since $H(L)=|E|L-P$, we obtain
+\[
+  F(\text{online})\le D-\alpha W+P
+       \le(\alpha+1)|E|L-\alpha(W+P)
+       \le [1+(|E|-1)(\alpha+1)]L.
+\]
+For every feasible $a'$, its largest fee is at most its fee sum. Thus $L\le F(a')$. On nonempty input $|E|\ge1$, so substitution proves the comparison including all first uses. In particular every eligible fee is at most the optimal bill.
+\end{proof}
+
+\paragraph{Sharpness and its scope.}
+On a directed star put radius zero at the hub, one on the $s$ selected leaves and $2+s(1+\alpha)$ elsewhere. For distinct points set $d(x,y)=\alpha r_x+r_y$, with diagonal zero. An intermediate point adds a nonnegative round trip, and $\alpha d(y,x)\ge d(x,y)$ since $\alpha^2\ge1$. The hub costs one to serve inside the selected set and each change of selected leaf costs $1+\alpha$. With zero marginal charges the preload in Theorem~\ref{leaves} still forces local service. On each subsequent prefix the hub can take a selected leaf for one while the other requests stay home. A first escape costs more than $1+(s-1)(1+\alpha)$ and violates Theorem~\ref{bills}. For every minimizing policy the threshold-free rule attains $1+(s-1)(1+\alpha)$ against one, with every optimum using precisely the selected leaves. For opening fees the uniform factor remains sharp as a supremum even for each prescribed nonnegative fee vector, by scaling the metric (Appendix~\ref{fees}).
+
+\paragraph{What fails at one supporting site.}
+Put three spaces at each of $0,1$, fees two and zero respectively, and zero marginal charges. Request only zero. A policy opening there immediately pays two against one if we stop. Otherwise continue to length three. Either all three trips cost one each, or opening costs two in addition to the first trip. Offline, opening at zero costs two. In either branch an optimum uses one site, so even the best policy can lose a factor of at least $3/2$ where the support coefficient would give one.
+
+At singleton optimal support the threshold rule alone can lose almost $m$. As the number of sites grows, our adaptation of Fotakis's tree~\cite{fot} defeats \emph{every} deterministic policy by an unbounded factor with equal positive fees, even when every optimum uses just one site. Appendix~\ref{fees} proves both assertions.
+
+\section{When distance is ultrametric}\label{ultra}
+In a star, leaving one leaf for another can cost twice the distance from the hub. A strong triangle inequality rules out that loss. We require
+\[
+                 d(x,z)\le\max\{d(x,y),d(y,z)\}
+\]
+on the ambient pseudometric space, including requests. Equidistant sites alone would admit the ordinary star with its central request and factor $2m-1$.
+
+For the uniform metric, Meyerson, Nanavati and Poplawski~\cite[Theorem~2.1]{mnp} give the deterministic greedy bound and matching lower bound in the number of servers. Here work is exact, and the count can follow the comparator through multiple distance levels with copies.
+
+\begin{theorem}[Ambient ultrametrics]\label{shell}
+For $\gamma\ge0$ every minimizer of \eqref{score} on its run takes a nearest free slot. On every feasible prefix the work on the occupied set equals the unrestricted optimum. Against any injection using $s$ sites the online cost is at most $s$ times its cost. For every positive supply vector and nonempty prescribed support this factor is attained against an optimum.
+\end{theorem}
+
+\subsection{Why the work is exact}
+Call an assignment $a$ externally optimal if each request is at least as close to its assigned slot as to every slot left unused by $a$. We first prove that some optimum has the same image $A$ as $a$. Among optimal injections $b$ minimize the secondary sum
+\[
+                  \sum_{r:\,b(r)\notin A}\frac{1}{1+d(x_r,b(r))}.
+\]
+Suppose $i=b(r)\notin A$ and set $R=d(x_r,i)$. Let $T$ consist of rows in the closed ball about $i$ of radius $R$. Every slot of $a(T)$ lies in the ball by external optimality and the strong triangle inequality. Since $b(T)$ contains $i$, equal cardinalities give a slot $k\in a(T)\setminus b(T)$. Give $k$ to $r$. If $k$ was taken by another row under $b$, that row lies outside the ball and has equal distance to $i$ and $k$, strictly greater than $R$. Give it $i$. This never increases cost and strictly decreases the secondary sum, a contradiction.
+
+An empty assignment has the external property. Extending by any nearest free slot preserves it, hence attains globally minimal work on the enlarged image. Such an offer minimizes both terms in \eqref{score}. Since the distance coefficient is one and $\gamma\ge0$, every winner must be nearest. Induction proves both assertions, including at $\gamma=0$.
+
+\subsection{Counting trips across a distance level}
+Fix $D>0$. The relation $d<D$ partitions points into blocks. A trip crosses when its distance is at least $D$. Let $b$ be a comparator, and let $K$ count its crossings. Let $b_D$ count the distinct blocks containing slots used by $b$. Fix such a block $U$. Count an \emph{exit} when $b$ serves a request from $U$ within $U$ but the online trip crosses. We show that at most $K$ exits belong to the entire block.
+
+If there is an exit, freeze time just before the first such exit for $U$. Let $S$ be the union of blocks whose slots are all taken online at that instant. The block $U$ is in $S$, since otherwise a nearest choice would stay inside. Every exit for $U$ goes to a slot outside $S$. Thus each contributes to the count of rows with comparator slot inside $S$ and online slot outside. The reverse count is at least as large, because online fills every slot of $S$ and $b$ is injective.
+
+Every row in the reverse count is a comparator crossing. Indeed it was served online before the freeze. If the comparator trip stayed within its block outside $S$, there would still be a free slot in that block at the freeze and therefore also at service time. A nearest choice could never have taken the row into $S$. This proves the claimed bound.
+
+For a nonempty word some comparator slot was free just before the last online decision, by cardinality. Its block has no exits, as this slot was available throughout. The online crossing count is at most $K+(b_D-1)K=b_D K$. For the empty word it is zero. List the distinct positive trip lengths of both assignments as $D_1<\cdots<D_r$, put $D_0=0$ and denote the comparator count at $D$ by $K_D$. Summing the level inequalities gives
+\[
+     \ALG\le \sum_{i=1}^r (D_i-D_{i-1})b_{D_i}K_{D_i}\le s\,C(b).
+\]
+Here $C(b)$ is ordinary distance. Each trip contributes exactly its length to the sum without the block multiplier. The refinement saves whenever a positive comparator count coincides with a merger of supporting sites.
+
+\paragraph{Attainment.}
+Give the hub and selected leaves radius one and all other leaves radius $s+2$. Between distinct points take the larger radius, with zero diagonal. This is ultrametric since the two legs through any third point cover both radii. Preload and chase as in Theorem~\ref{leaves}. The upper bound prevents an escape, and the hub and all $s-1$ changes of leaf each cost one. Every optimum pays one and fills exactly the selected leaves. This completes the proof of Theorem~\ref{shell}.
+
+\section{What the support counts}
+Adding spaces at the same sites leaves the sharp factor over metrics unchanged. On the line, Matching WFA can approach $2s-1$ even with strict preferences. The guarantee requires some memory of past requests. In the five-point game that memory improves even the best uniform factor, which Matching WFA attains.
+
+Why count sites? The exchange proof charges all requests sent to a given site by the optimum against their trip lengths and increases in one detour minimum. In an ultrametric, each block used by the optimum at a given level accounts for at most one copy of the crossing count, and one block needs no allowance. In both proofs, the count stays the same whether the optimum uses one space at a site or a thousand.
+
+\section{Methods and verification}\label{verification}
+AI systems assisted with search, checking arguments and the Lean formalization. The author directed the work and made the decisions. Trust in the formal results reduces to the formal definitions and the Lean kernel. The mathematical arguments in the paper explain the results independently of the software. The literature comparisons and illustrative arithmetic are expository.
+
+The game uses distance vectors and site histories. Projecting points and labelled slots to these data preserves the bills in the line examples. The source version on page one is a release target.
+\begin{center}
+\begin{minipage}{\linewidth}
+\captionof{table}{Formal counterparts of the results, relative to \lean{OnlineTransportation}.}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Result & Namespace & Declarations\\
+\midrule
+Theorem~\ref{main} & \lean{WFA} & \lean{settlement}, \lean{support_bound}, \lean{zero_cost}\\
+Uniform optimality & \lean{WFA} & \lean{lower}, \lean{defeats}, \lean{sharp_factor}\\
+Theorem~\ref{scaled}, Lemma~\ref{one} & \lean{WFA} & \lean{exchange}, \lean{telescope}, \lean{scaled}, \lean{coefficient}\\
+Coincidence & \lean{WFA.Classes} & \lean{class_bound}\\
+Theorem~\ref{res} & \lean{WFA.Residual} & \lean{shortest}, \lean{residual}, \lean{step_spec}\\
+Implementation & \lean{WFA.Residual} & \lean{implements}, \lean{operation_bound}\\
+Theorem~\ref{leaves} & \lean{WFA.Active} & \lean{star_lower}, \lean{star}, \lean{scale_star}\\
+Theorem~\ref{line} & \lean{WFA.Line} & \lean{line}, \lean{unit_line}, \lean{supremum}, \lean{exponential}\\
+Theorem~\ref{states} & \lean{WFA.Memory} & \lean{memory_on_star}, \lean{memory}, \lean{three}\\
+Theorem~\ref{five} & \lean{Game} & \lean{five}, \lean{five_free}, \lean{two}, \lean{two_free}, \lean{minimal}\\
+Theorem~\ref{bills} & \lean{WFA.Priced} & \lean{ordinary}, \lean{threshold}, \lean{realization}\\
+Bounds, Lemma~\ref{interval} & \lean{WFA.Priced} & \lean{directed}, \lean{convex}, \lean{interval}, \lean{invariant}\\
+First uses & \lean{WFA.Priced} & \lean{opening_eligible}, \lean{opening}\\
+Sharp prices & \lean{WFA.Active} & \lean{directed_exact}, \lean{fee_lower}, \lean{prescribed}\\
+Theorem~\ref{shell} & \lean{WFA.Ultrametric} & \lean{nearest}, \lean{exact_work}, \lean{crossing}, \lean{ultra}\\
+Distance levels & \lean{WFA.Ultrametric} & \lean{Blocks.block_crossing}, \lean{Blocks.block_bound}\\
+Attainment & \lean{WFA.Ultrametric} & \lean{ultra_sharp}\\
+Boundary examples & \lean{WFA.Boundaries} & \lean{fee_support}, \lean{site_only}, \lean{memory_exists}\\
+Fee losses & \lean{WFA.Boundaries} & \lean{three_halves}\\
+Appendix~\ref{fees} & \lean{WFA.Threshold} & \lean{unit_level}, \lean{local_run}, \lean{all_open}, \lean{near_count}\\
+Theorem~\ref{tree} & \lean{WFA.FeeTree} & \lean{size}, \lean{obstruction}, \lean{no_bound}\\
+Appendix~\ref{weights} & \lean{WFA.Pair} & \lean{rescale}, \lean{pair_bound}, \lean{pair_sharp}\\
+Theorem~\ref{four} & \lean{WFA.Four} & \lean{finite_loss}, \lean{growth}, \lean{unbounded}\\
+Appendix~\ref{state} & \lean{WFA.Memory} & \lean{three_on_star}, \lean{vacancy_bound}\\
+One reply & \lean{WFA.Reply} & \lean{faithful}, \lean{encode}, \lean{code_count}\\
+Continuations & \lean{WFA.Load} & \lean{Offset.update}, \lean{Sync.step}, \lean{Sync.continue}\\
+Finite inputs & \lean{WFA.Load} & \lean{bag_count}, \lean{bag_state}, \lean{bag_update}\\
+Appendix~\ref{voting} & \lean{Game.Five.Slots} & \lean{five_lower}, \lean{five_upper}\\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{center}
+
+\appendix
+\section{Opening fees at singleton support}\label{fees}
+All three constructions here use zero marginal charges. The first concerns one algorithm. The second fixes the fees in a worst case over metrics. The third defeats all policies on one tree for each height.
+
+\subsection{When the threshold opens everything}
+At each of $m\ge2$ sites put $m$ spaces and charge one for opening. Take all distinct pairs at distance $\delta>0$ with $(m-1)\delta<1$. Request each site once. On each nonempty prefix the threshold is exactly one. Every injection pays a maximum fee of one and local service has zero distance. Thus every site is eligible. By induction the local offer has zero work and zero immediate cost, while any different site has positive immediate cost. Every minimizing run opens all $m$ sites and pays $m$.
+
+Any single site can serve everyone for $1+(m-1)\delta<2$. Two openings alone cost two. Hence every optimum opens one site and the ratio tends to $m$ as $\delta$ decreases to zero. This explains why tightening the interval analysis alone cannot yield a support bound for this policy.
+
+\subsection{Sharpness with prescribed fees}
+Fix positive capacities, any finite nonnegative fees with sum $P$ and $\alpha\ge1$. Write $B_*=1+(m-1)(1+\alpha)$. For any $0\le R<B_*$ choose $\lambda>0$ so that
+\[
+                 \lambda>RP,\qquad (B_*-R)\lambda>RP .
+\]
+Scale the directed star of Section~\ref{prices} with all leaves selected by $\lambda$. Whatever the legal policy, a diverted preload costs at least $\lambda$ against at most $P$. Otherwise the hub and chase cost $B_*\lambda$ in trips alone, against at most $\lambda+P$ by reserving the last leaf for the hub. This includes the forced one-site case. Thus the uniform upper bound is sharp as a supremum for these fees. The scale may depend on $R$ but is fixed before the policy. Equality at a particular positive fee and metric is unnecessary.
+
+\subsection{Every deterministic policy can lose at support one}
+The growing batches and shrinking tree edges follow the facility-location lower bound of Fotakis~\cite{fot}, who already treats a single offline facility and randomized policies. We give a deterministic construction with explicit finite capacities and control of every optimum at the stopping prefix.
+
+\begin{theorem}[Equal opening fees]\label{tree}
+For every integer $H\ge2$ and fee $f>0$, there is a finite tree metric with a site at each vertex such that for all sufficiently large capacities every legal deterministic policy has a feasible nonempty prefix costing at least $Hf$. Each optimum uses one site and pays less than $2f$.
+\end{theorem}
+\begin{proof}
+Use the complete $H$-ary tree of height $H$. Set $\beta=H+1$. The edge into depth $i\ge1$ has length $f/\beta^i$. Use path distance, equivalently the sum of lengths of edges whose removal separates the two points. Charge $f$ everywhere and give each site at least $\sum_{i=0}^H\beta^i$ spaces.
+
+Start at the root. At depth $i$ request the current vertex $\beta^i$ times. Stop after this batch if at least $H$ sites have opened or $i=H$. Otherwise descend to a child with no open site in its subtree. Such a child exists because the $H$ child subtrees are disjoint. For a fixed policy these choices determine a single word, short enough to fit at any one site.
+
+Stopping early already costs $Hf$ in openings. If we reach depth $H$, consider each batch at depths one through $H$. Its subtree was unused at entry. Either a new fee is paid there or every trip crosses the incoming edge, costing at least $\beta^i f/\beta^i=f$ in total. The batches charge disjoint parts of the bill.
+
+Offline, move the common destination along with the descent. Crossing into depth $i$ adds at most
+\[
+          (1+\beta+\cdots+\beta^{i-1})f/\beta^i
+                =(1-\beta^{-i})f/H < f/H
+\]
+to the cost of serving all previous requests. The new batch travels zero. There are at most $H$ descents, so the last vertex serves the word for less than $2f$ including its fee. Finiteness gives an optimum. Every optimum opens at least one site and cannot afford two.
+\end{proof}
+
+The loss exceeds $H/2$. Choosing $H>2g(1)$ defeats any proposed factor $g(s)$, already with symmetric distance. Along this family $m=\sum_{i=0}^H H^i$ lies between $H^H$ and $2H^H$, giving a lower bound of order $\log m/\log\log m$.
+
+\section{Two sites and four sites at finite weights}\label{weights}
+How much can a large coefficient on work cost? With two sites the two parts of the score always have a common minimizer. With four sites, a small advantage in work can force the driver across the line on almost every arrival.
+
+\subsection{Two sites are insensitive to the weight}
+On a pair with any positive supplies, all nonnegative weights give the same set of minimizing policies. While both sites have room, induction gives a run of globally nearest choices. Indeed, extending by any nearest slot still attains the sum of unconstrained row minima. This minimizes work and strictly beats a farther offer in immediate distance. After either site fills, only copies at the other site remain, and relabelling those copies preserves work. This covers coincidence and all ties. Applying Theorem~\ref{main} at weight one gives factor three at every nonnegative weight, sharp by Theorem~\ref{leaves}.
+
+\subsection{A finite weight can force repeated crossings}
+We adapt the alternating line example for Permutation of Nicoletti, Peserico and Scquizzato~\cite[Section~2]{nps}. For a finite weight we need a work gap large enough to offset the immediate distance at every competing offer.
+
+\begin{theorem}[Four sites]\label{four}
+For every even $N\ge4$ and $\gamma\ge40N^2$ there are four distinct sites on a line with $N$ spaces in total and one full word on which every minimizer of \eqref{score} pays more than $(N-1)\OPT$. Every site choice is strict and each optimum has positive cost and uses all four sites.
+\end{theorem}
+\begin{proof}
+Put $\varepsilon=2/\gamma$ and $\delta=5N\varepsilon$, so $2N\varepsilon\le\delta$ and $N\delta\le1/4$. Put one space at each inner site $\pm1$ and $N/2-1$ at each outer site $\pm(1+2\delta)$. Start at $-\varepsilon$. At time $t=2,\ldots,N$ request the point of radius $1+\delta-2(t-1)\varepsilon$ on the left for even $t$ and on the right for odd $t$.
+
+The first offer costs $(1+\gamma)$ times its distance, so the left inner site wins. We claim the second goes to the right inner site and all later requests go to the opposite outer site. These choices fit. From time three the destinations alternate outer left, outer right, ending on the right with exactly $N/2-1$ uses of each. At the last step only that last slot remains.
+
+\textbf{Certifying a work comparison.}
+At time $t\ge2$ put $u=(t-1)\varepsilon$. Give the left and right inner columns prices $1-\varepsilon$ and $1+\varepsilon$. On the current side add $4u$ to the inner price to obtain the outer price. On the other side add $4(u-\varepsilon)$. Every copy at a site has the same price $q_i$. If a matching onto $A+i$ minimizes $d(x,k)-q_k$ row by row over all columns, then
+\[
+             W_{Xy}(A+j)-W_{Xy}(A+i)\ge q_j-q_i .
+\]
+Indeed the sum of row minima is attained after subtracting the prices of $A+i$. Restoring the prices on $A+j$ leaves just the displayed difference.
+
+The first request minimizes its reduced distance at both inner sites. The extra $2\delta$ to either outer site covers its price increment. For any side request of radius $1+\delta-2w$ the excess distance to its own outer over its own inner site is $4w$. Thus the current request ties on its side and every earlier side request can take its own outer site since $w\le u-\varepsilon$. No opposite column improves this. Its distance is at least two, versus at most $2\delta$ locally, and the spread of prices is at most $2\varepsilon+4u\le3\delta$, with $\delta\le1/16$.
+
+Give the current request its own inner slot, the first request the other inner slot and all earlier side requests their own outer slots. This uses precisely the proposed columns. At time two it uses both inner slots. From time three, the destination added online is on the side of the immediately preceding request, so the outer multiset is exactly the one needed by the earlier side requests. Copies can be assigned in any order.
+
+\textbf{Strict scores.}
+At time two the right outer site has the same price as the right inner site and strictly larger immediate distance. The left outer price exceeds the right inner price by $2\varepsilon$. Thereafter the only possible other site is the current side's outer site, priced at least $4\varepsilon-2\varepsilon=2\varepsilon$ above the proposed outer site. Each such work gap contributes at least $2\gamma\varepsilon=4$ to the score. The immediate penalty is less than four, since the diameter is $2+4\delta$. This proves the induction even when one side runs out.
+
+Every trip after the first costs at least two. At the last step the certified matching serves the first request for at most $1+\varepsilon$ and all others for at most $2\delta$ each. Thus
+\[
+               \ALG\ge 2(N-1),\qquad
+               0<\OPT\le 1+\varepsilon+2(N-1)\delta<2 .
+\]
+The first request forces positive cost and the full length forces every site into every optimum.
+\end{proof}
+
+For every $\gamma\ge640$ put $T=\sqrt{\gamma/40}$ and $N=2\lfloor T/2\rfloor$. Then $N\ge4$, $40N^2\le\gamma$ and $N-1\ge T/2$. The loss exceeds $\sqrt{\gamma/40}/2$, so no constant works uniformly over weights and capacities. The two outer capacities grow with $\gamma$. This leaves open the behavior on the line at a fixed weight above one.
+
+\section{What information suffices?}\label{state}
+Theorem~\ref{states} gives a lower bound of $\lceil\log_2(m-1)\rceil$ bits beyond occupancy on its star. We separate the price of the support guarantee from two ways to summarize a matching policy.
+
+\subsection{A uniform guarantee with no additional state}
+On exactly the unit-supply star of Theorem~\ref{states}, give the center weight $w_i=0$ and each leaf weight one. For a request with distances $x_i$, minimize
+\[
+                         m x_i-(m-2)w_i
+\]
+over available sites, with fixed ties. This depends only on the current request and the occupied set. At radius $2/5$ the center scores $2m/5$ and the requested leaf $2-2m/5$. For $m\ge3$ the leaf wins and singleton exactness is lost.
+
+To prove the uniform factor $2m-1$, extend to a full word by appending requests at unused comparator slots. The comparator pays nothing extra. Write $i$ and $j$ for the online and comparator sites on a row and $F$ for the sites then free. For $i\ne j$ we have
+\[
+ x_i-(2m-1)x_j\le w_j-w_i+2r,\qquad
+ r=\begin{cases}
+ -(m-1)w_j & j\in F,\\
+ \min_{k\in F}w_k & j\notin F.
+ \end{cases}
+\]
+Indeed, bound $m(x_i-x_j)$ by comparing scores with $j$ if free. Otherwise compare with a minimum-weight free $k$ and use $x_k-x_j\le w_k+w_j$. In either case subtract $(m-1)(x_i+x_j)\ge(m-1)(w_i+w_j)$. For identical sites take $r=0$.
+
+The weight differences cancel since both assignments are permutations. If they differ, let $v$ be the last online site on a differing row. It was free on all differing rows. The comparator uses $v$ on one such row, giving $r=-(m-1)w_v$, and each other residual is at most $w_v$. Their sum is nonpositive, proving the guarantee.
+
+\subsection{A single reply from residual values}
+Fix any real $\gamma$ and a label order for breaking ties among minimizing offers. Choose an optimal auxiliary matching for each history. In the matrix of Theorem~\ref{res}, retain just the minimum signed value for each ordered pair or an absent marker. Two histories with the same occupancy and matrix give identical initial distances on a common request and identical labels in every round. Their old work contributes a common offset within each set of offers. Neither the identity of the cheapest witness nor a tie between witness rows can affect the distance labels. Thus they have the same winning labels and give the same fixed-tie reply.
+
+If all past distance vectors belong to a known set of size $q$, a present cell can be encoded by the index of a vector realizing its difference. With absence this gives at most $(q+1)^{m^2}$ states at fixed occupancy, or $\lceil m^2\log_2(q+1)\rceil$ bits by enumeration. For unrestricted reals this is a count of $m^2$ optional real registers. The argument gives no update rule when a witnessing row moves and the next cheapest arc may be needed.
+
+\subsection{An updateable state}
+For each feasible vector $b$ of site loads summing to $n=|X|$, let $\omega_X(b)$ be the work on any slot set with these loads. Relabelling within sites preserves the minimum in both directions. Removing the last row of an optimal assignment, or adjoining it to an old optimum, gives
+\[
+            \omega_{Xy}(b')=\min_{j:b'_j>0}
+                         \{\omega_X(b'-e_j)+d(y,j)\},
+\]
+where $b'$ is feasible at length $n+1$ and $e_j$ is a unit vector. In particular we never need a value on an impossible load.
+
+Two old tables differing by a constant $L$ yield new tables differing by the same constant. With identical occupancy all candidate scores then differ between histories by $\gamma L$. The chosen label agrees, hence so does the new occupancy. Induction gives identical replies on every feasible continuation. We can therefore retain the work table modulo constants together with occupancy.
+
+On $q\ge1$ allowed positions, permuting rows preserves the whole table. An alternative code stores the multiset and inserts each new request. At length $n$ this has $\binom{n+q-1}{n}$ possibilities by counting multiplicities. The ceiling of its base-two logarithm suffices in bits beyond occupancy, at most $O(q\log(n+1))$ by storing counts. The bit bounds here describe encodings of states. They charge neither time nor workspace for recomputing a reply.
+
+\section{Matching WFA in the five-point game}\label{voting}
+We prove the assertion following Theorem~\ref{five} for $\gamma=1$. Labels within one site can be permuted freely in the work calculation. Projecting a slot assignment to its sites gives a feasible list of site choices. Conversely, any feasible list lifts by taking unused copies, and we can prescribe the image whenever its loads match. For the lower bound a site policy can reproduce a deterministic slot policy. Recover a coordinate in the five-point set as half the left distance minus half the right distance, replay the slot policy on the recovered history and return the site of its next label. The actual run projects by induction and both bills agree. The unrestricted lower bound thus applies even to policies retaining copy labels.
+
+While the center has room, an interior request takes it, a first request at an endpoint stays there and a repeat takes the center. Indeed, relative to all-center service each endpoint can save four exactly once if requested, and costs extra on any other row. Inductively these choices realize all available savings and fit, so they minimize work as well as strictly minimizing immediate distance at site level. Once only one site remains the choice is forced.
+
+If both endpoints remain when the center fills, the first $c$ rows are interior. A new endpoint request takes itself, realizing the saving of four. For an interior request the work on opening endpoint $i$ is $M$ plus the smallest surcharge among the $c+1$ rows in Section~\ref{game}. This is two with a vote for $i$ and four otherwise. A current voter strictly prefers its side and work cannot oppose it. A current zero must choose a represented side if only one has votes. With both represented either can win.
+
+The row comparisons of Section~\ref{game} apply unchanged. In the critical last row, $L=2$ means the other endpoint has a vote. The chosen one must then also have a vote, so $M\ge2$. For $c=1$ these are the two opposing votes and the current one wins, forcing $v=1$. This proves the unrestricted upper bound for every minimizing tie choice, including choices that differ from the majority policy. For instance, with $c=2$ the word $1,1,-1$ makes the majority choose right and Matching WFA choose left.
+
+\begin{thebibliography}{99}
+\small
+\bibitem{ampu} S. Arndt, B. Moseley, K. Pruhs and M. Uetz.
+Competitive online transportation simplified.
+\emph{SOSA}, 463--471, 2026. \doi{10.1137/1.9781611978964.38}.
+Extended version used here, \arxiv{2508.08381v3}.
+\bibitem{dr} S. Das and S. Raghvendra.
+Optimal deterministic online matching and transportation in doubling spaces.
+Preprint, 2026. \arxiv{2612.32911v1}.
+\bibitem{fot} D. Fotakis.
+On the competitive ratio for online facility location.
+\emph{Algorithmica} 50, 1--57, 2008.
+\href{https://citeseerx.ist.psu.edu/document?doi=5706d1da346782c3e193c44a38edc8a53fbc9bb3\&repid=rep1\&type=pdf}{Earlier proof sketch, Theorem~1}.
+\bibitem{hi} T. Harada and T. Itoh.
+A nearly optimal deterministic algorithm for online transportation problem.
+\emph{ICALP}, LIPIcs 334, article 94, 2025. \doi{10.4230/LIPIcs.ICALP.2025.94}.
+Journal version, Near-optimal deterministic online transportation. \emph{ACM Transactions on Algorithms}, 2026. \doi{10.1145/3859481}.
+\bibitem{him} T. Harada, T. Itoh and S. Miyazaki.
+Capacity-insensitive algorithms for online facility assignment problems on a line.
+\emph{Discrete Mathematics, Algorithms and Applications} 16(5), article 2350057, 2024.
+Numbering follows \arxiv{2207.05308v4}. \doi{10.1142/S179383092350057X}.
+\bibitem{jeang} J. Jeang.
+Online transportation via shifted geometric scales. Preprint, 2026. \arxiv{2611.17090v1}.
+\bibitem{match} B. Kalyanasundaram and K. Pruhs.
+Online weighted matching. \emph{Journal of Algorithms} 14, 478--488, 1993. \mbox{\doi{10.1006/jagm.1993.1026}}.
+\bibitem{survey} B. Kalyanasundaram and K. Pruhs.
+On-line network optimization problems. In A. Fiat and G. J. Woeginger, editors,
+\emph{Online Algorithms: The State of the Art}, LNCS 1442, 268--280, 1998. \doi{10.1007/BFb0029573}.
+\bibitem{aug} B. Kalyanasundaram and K. R. Pruhs.
+The online transportation problem. \emph{SIAM Journal on Discrete Mathematics} 13, 370--383, 2000. \doi{10.1137/S0895480198342310}.
+\bibitem{kmv} S. Khuller, S. G. Mitchell and V. V. Vazirani.
+On-line algorithms for weighted bipartite matching and stable marriages.
+\emph{Theoretical Computer Science} 127, 255--267, 1994. \doi{10.1016/0304-3975(94)90042-6}.
+\bibitem{kn} E. Koutsoupias and A. Nanavati.
+The online matching problem on a line. \emph{WAOA 2003}, LNCS 2909, 179--191, 2004.
+\doi{10.1007/978-3-540-24592-6_14}. \href{https://cgi.di.uoa.gr/~Elias/papers/paper-kn03b.pdf}{Author version}.
+\bibitem{mey} A. Meyerson.
+Online facility location. \emph{FOCS}, 426--431, 2001. \doi{10.1109/SFCS.2001.959917}.
+\bibitem{mnp} A. Meyerson, A. Nanavati and L. Poplawski.
+Randomized online algorithms for minimum metric bipartite matching.
+\emph{SODA}, 954--959, 2006.
+\href{https://www.khoury.northeastern.edu/home/ljp/online-match-SODA.pdf}{Author version}.
+\bibitem{nps} A. Nicoletti, E. Peserico and M. Scquizzato.
+Permutation for online metric matching with $m$ distinct servers.
+\emph{Operations Research Letters} 68, 107484, 2026. \doi{10.1016/j.orl.2026.107484}.
+\bibitem{rag} S. Raghvendra.
+A robust and optimal online algorithm for minimum metric bipartite matching.
+In \emph{Proceedings of APPROX/RANDOM 2016}, LIPIcs 60, article 18. \doi{10.4230/LIPIcs.APPROX-RANDOM.2016.18}.
+\bibitem{sdr} R. Seth, S. Das and S. Raghvendra.
+A robustified greedy algorithm for online transportation with improved competitive guarantees.
+Preprint, 2026. \arxiv{2609.39052v1}.
+\end{thebibliography}
+\end{document}
