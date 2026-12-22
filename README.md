@@ -50,8 +50,8 @@ unbounded factor](OnlineTransportation/FeeTree.lean) even when every optimum use
 
 ## Using the library
 
-The release target is v1.0.0. For that target use `leanprover/lean4:v4.36.0` in
-`lean-toolchain` and add this block to `lakefile.toml` once the tag is available.
+To use v1.0.0, set `lean-toolchain` to `leanprover/lean4:v4.36.0` and add
+this block to `lakefile.toml`.
 
 ```toml
 [[require]]
@@ -131,6 +131,9 @@ SOURCE_DATE_EPOCH=1797897600 tectonic --only-cached paper/online-transportation.
 
 ## Citation and license
 
-See [CITATION.cff](CITATION.cff) for the manuscript and software metadata.
-The canonical repository and version links target v1.0.0. Identify the commit
-used when citing a proof check. Licensed under [Apache 2.0](LICENSE).
+Cite the [preprint](https://doi.org/10.5281/zenodo.25545414) for the paper and
+the [archived Lean formalization v1.0.0](https://doi.org/10.5281/zenodo.25545324)
+for the software. When citing a proof check, identify the commit you used.
+
+See [CITATION.cff](CITATION.cff) for citation metadata.
+Licensed under [Apache 2.0](LICENSE).

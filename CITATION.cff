@@ -1,8 +1,14 @@
 cff-version: 1.2.0
-message: "Please cite the unpublished manuscript and identify the software commit used to check the proofs. The version and repository are prospective."
+message: "Please cite the preprint and the archived Lean formalization. When citing a proof check, identify the commit you used."
 title: "The optimal deterministic competitive ratio for online transportation (Lean formalization)"
 type: software
 version: "1.0.0"
+doi: "10.5281/zenodo.25545324"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25545323"
+    description: "All versions of the Lean formalization"
+url: "https://github.com/abenenson/online-transportation/releases/tag/v1.0.0"
 date-released: 2026-12-22
 authors:
   - family-names: Benenson
@@ -19,6 +25,7 @@ keywords:
   - work function algorithm
 preferred-citation:
   type: unpublished
+  doi: "10.5281/zenodo.25545414"
   title: "The optimal deterministic competitive ratio for online transportation"
   authors:
     - family-names: Benenson
