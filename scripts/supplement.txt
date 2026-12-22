@@ -1,0 +1,27 @@
+# OnlineTransportation.Model
+OnlineTransportation.exists_optimal:5
+OnlineTransportation.singleton:4
+# OnlineTransportation.Star
+OnlineTransportation.Star.competitive:5
+OnlineTransportation.three_sites:2
+OnlineTransportation.center_chase:4
+OnlineTransportation.uniform_lower:5
+# OnlineTransportation.Prices
+OnlineTransportation.Exhaustion.Scheme.competitive:6
+# OnlineTransportation.FreeCycles
+OnlineTransportation.certified:10
+# OnlineTransportation.MatchingChecks
+OnlineTransportation.WFA.Checks.wrong_first:0
+OnlineTransportation.WFA.Checks.negative_arc:0
+OnlineTransportation.WFA.Checks.reversed:0
+OnlineTransportation.WFA.Checks.smaller:5
+OnlineTransportation.WFA.Checks.singleton_tie:0
+# OnlineTransportation.CapacityValue
+OnlineTransportation.Game.not_three:1
+OnlineTransportation.Game.not_seven_halves:4
+# OnlineTransportation.Boundaries
+OnlineTransportation.WFA.Boundaries.fee_support:1
+OnlineTransportation.WFA.Boundaries.site_only:2
+OnlineTransportation.WFA.Boundaries.memory_exists:1
+# OnlineTransportation.LineWitness
+OnlineTransportation.WFA.Line.half_fails:0

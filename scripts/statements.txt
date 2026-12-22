@@ -1,0 +1,157 @@
+# OnlineTransportation.Matching
+OnlineTransportation.WFA.exists_optimal:8
+OnlineTransportation.WFA.exists_minimizing:7
+# OnlineTransportation.MatchingBound
+OnlineTransportation.WFA.telescope:15
+OnlineTransportation.WFA.scaled:14
+OnlineTransportation.WFA.coefficient_min:4
+OnlineTransportation.WFA.coefficient:4
+OnlineTransportation.WFA.support_bound:12
+OnlineTransportation.WFA.zero_cost:13
+OnlineTransportation.WFA.uniform_bound:13
+OnlineTransportation.WFA.settlement:6
+# OnlineTransportation.MatchingPotential
+OnlineTransportation.WFA.monotone_V:12
+OnlineTransportation.WFA.exchange:15
+# OnlineTransportation.MatchingStar
+OnlineTransportation.WFA.lower:5
+OnlineTransportation.WFA.defeats:7
+# OnlineTransportation.ResidualBellman
+OnlineTransportation.WFA.Residual.recurrence:11
+OnlineTransportation.WFA.Residual.bounded:11
+# OnlineTransportation.ResidualChoice
+OnlineTransportation.WFA.Residual.best_iff:14
+OnlineTransportation.WFA.Residual.choose_spec:7
+# OnlineTransportation.ResidualCycle
+OnlineTransportation.WFA.Residual.no_negative_cycle:13
+# OnlineTransportation.ResidualIdentity
+OnlineTransportation.WFA.Residual.shortest:12
+OnlineTransportation.WFA.Residual.residual:13
+# OnlineTransportation.ResidualMachine
+OnlineTransportation.WFA.Residual.operation_bound:3
+OnlineTransportation.WFA.Residual.step_spec:14
+OnlineTransportation.WFA.Residual.implements:7
+# OnlineTransportation.ResidualMatrix
+OnlineTransportation.WFA.Residual.matrix_spec:10
+# OnlineTransportation.ResidualWalk
+OnlineTransportation.WFA.Residual.lift_path:14
+# OnlineTransportation.ActivePool
+OnlineTransportation.WFA.Active.preload:9
+# OnlineTransportation.CapacityValue
+OnlineTransportation.Game.five:2
+OnlineTransportation.Game.five_free:2
+OnlineTransportation.Game.minimal:0
+# OnlineTransportation.Directed
+OnlineTransportation.WFA.Priced.directed:8
+OnlineTransportation.WFA.Priced.metric_bill:7
+OnlineTransportation.WFA.Priced.symmetric:6
+# OnlineTransportation.FiveLower
+OnlineTransportation.Game.Five.lower:5
+OnlineTransportation.Game.Five.free_lower:6
+# OnlineTransportation.FivePolicy
+OnlineTransportation.Game.Five.upper:3
+# OnlineTransportation.LineScores
+OnlineTransportation.WFA.Line.work:9
+OnlineTransportation.WFA.Line.next:14
+# OnlineTransportation.LineWitness
+OnlineTransportation.WFA.Line.line:11
+OnlineTransportation.WFA.Line.unit_line:8
+OnlineTransportation.WFA.Line.line_sup:6
+OnlineTransportation.WFA.Line.exponential:7
+OnlineTransportation.WFA.Line.supremum:5
+# OnlineTransportation.Marginal
+OnlineTransportation.WFA.Priced.capacity:6
+OnlineTransportation.WFA.Priced.realize:8
+OnlineTransportation.WFA.Priced.cheaper:14
+OnlineTransportation.WFA.Priced.realization:10
+OnlineTransportation.WFA.Priced.convex:11
+OnlineTransportation.WFA.Priced.billed_optimal:7
+# OnlineTransportation.Opening
+OnlineTransportation.WFA.Priced.first_use:6
+OnlineTransportation.WFA.Priced.L_mono:9
+OnlineTransportation.WFA.Priced.threshold:6
+OnlineTransportation.WFA.Priced.stays:10
+OnlineTransportation.WFA.Priced.invariant:10
+OnlineTransportation.WFA.Priced.threshold_attained:8
+OnlineTransportation.WFA.Priced.opening:12
+OnlineTransportation.WFA.Priced.total_optimal:8
+# OnlineTransportation.RestrictedGame
+OnlineTransportation.Game.of_full:9
+OnlineTransportation.Game.pad:11
+# OnlineTransportation.SharpStar
+OnlineTransportation.WFA.Active.sharp_directed:8
+OnlineTransportation.WFA.Active.star_lower:6
+OnlineTransportation.WFA.Active.star:6
+OnlineTransportation.WFA.Active.directed_exact:8
+OnlineTransportation.WFA.Active.fee_lower:9
+# OnlineTransportation.SupportMemory
+OnlineTransportation.WFA.Memory.memory_on_star:7
+OnlineTransportation.WFA.Memory.memory:7
+OnlineTransportation.WFA.Memory.three_on_star:2
+OnlineTransportation.WFA.Memory.three:2
+# OnlineTransportation.Tariff
+OnlineTransportation.WFA.Priced.ordinary:5
+OnlineTransportation.WFA.Priced.shifts:7
+# OnlineTransportation.TariffExchange
+OnlineTransportation.WFA.Priced.exchange:16
+# OnlineTransportation.TariffInterval
+OnlineTransportation.WFA.Priced.interval:14
+# OnlineTransportation.TwoValue
+OnlineTransportation.Game.one:3
+OnlineTransportation.Game.two:4
+OnlineTransportation.Game.two_free:4
+# OnlineTransportation.UltraCrossing
+OnlineTransportation.WFA.Ultrametric.crossing:16
+# OnlineTransportation.UltraSharp
+OnlineTransportation.WFA.Ultrametric.ultra:15
+OnlineTransportation.WFA.Ultrametric.ultra_sharp:8
+# OnlineTransportation.UltraWork
+OnlineTransportation.WFA.Ultrametric.nearest:16
+OnlineTransportation.WFA.Ultrametric.exact_work:15
+# OnlineTransportation.FeeTree
+OnlineTransportation.WFA.FeeTree.size:1
+OnlineTransportation.WFA.FeeTree.obstruction:8
+OnlineTransportation.WFA.FeeTree.no_bound:3
+# OnlineTransportation.SharpFactor
+OnlineTransportation.WFA.sharp_factor:3
+# OnlineTransportation.FeeThreshold
+OnlineTransportation.WFA.Threshold.local_run:11
+OnlineTransportation.WFA.Threshold.unit_level:7
+OnlineTransportation.WFA.Threshold.all_open:7
+OnlineTransportation.WFA.Threshold.near_count:5
+# OnlineTransportation.FeeBoundary
+OnlineTransportation.WFA.Boundaries.three_halves:1
+# OnlineTransportation.Opening
+OnlineTransportation.WFA.Priced.opening_eligible:12
+# OnlineTransportation.FeeScale
+OnlineTransportation.WFA.Active.prescribed:8
+# OnlineTransportation.FourScale
+OnlineTransportation.WFA.Four.finite_loss:5
+OnlineTransportation.WFA.Four.growth:2
+OnlineTransportation.WFA.Four.unbounded:1
+# OnlineTransportation.SupportClasses
+OnlineTransportation.WFA.Classes.class_bound:14
+# OnlineTransportation.UltraBlocks
+OnlineTransportation.WFA.Ultrametric.Blocks.block_crossing:16
+OnlineTransportation.WFA.Ultrametric.Blocks.block_bound:14
+# OnlineTransportation.ScaleStar
+OnlineTransportation.WFA.Active.scale_star:8
+# OnlineTransportation.TwoScale
+OnlineTransportation.WFA.Pair.rescale:10
+OnlineTransportation.WFA.Pair.pair_bound:12
+OnlineTransportation.WFA.Pair.pair_sharp:5
+# OnlineTransportation.StarPolicy
+OnlineTransportation.WFA.Memory.vacancy_bound:1
+# OnlineTransportation.ReplySummary
+OnlineTransportation.WFA.Reply.faithful:7
+OnlineTransportation.WFA.Reply.code_count:2
+OnlineTransportation.WFA.Reply.encode:12
+# OnlineTransportation.LoadState
+OnlineTransportation.WFA.Load.Offset.update:11
+OnlineTransportation.WFA.Load.Sync.step:14
+OnlineTransportation.WFA.Load.Sync.continue:14
+OnlineTransportation.WFA.Load.bag_count:2
+OnlineTransportation.WFA.Load.bag_state:11
+# OnlineTransportation.FiveMatching
+OnlineTransportation.Game.Five.Slots.five_lower:5
+OnlineTransportation.Game.Five.Slots.five_upper:4
