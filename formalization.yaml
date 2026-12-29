@@ -2,22 +2,24 @@ version: "v0.4"
 project:
   name: The optimal deterministic competitive ratio for online transportation
   description: >-
-    Requests arrive one at a time. Each must immediately receive a free slot
-    at one of m labelled sites, at a cost equal to the distance to that site.
-    For every m ≥ 1 and every vector of positive integer capacities, the least
-    deterministic competitive factor uniform over all geometries is 2m − 1.
-    The policy may depend on the geometry and capacities. It must work for
-    every feasible stopping time against an offline assignment with the same
-    capacities, with no additive allowance. A matching work function policy
-    attains the factor even in pseudometric spaces. A star metric forces the
-    lower bound for every capacity vector.
+    Requests arrive one at a time at points of a metric space. Each must be
+    assigned immediately and irrevocably to one of m sites that still has
+    room, at a cost equal to the distance. For every m ≥ 1 and every vector
+    of positive integer capacities, the optimal deterministic competitive
+    ratio over all metric spaces and placements of the sites is 2m − 1. This
+    proves the 1998 conjecture of Kalyanasundaram and Pruhs. Arndt, Moseley,
+    Pruhs and Uetz prove the same result in concurrent work. The matching
+    work function algorithm guarantees this factor against an offline optimum
+    with the same capacities, with no additive term and without knowing how
+    many requests will come. A star metric forces the lower bound for every
+    capacity vector.
   authors: [Adam Benenson]
   responsible_maintainers: [Adam Benenson]
   license: Apache-2.0
 sources:
   - title: The optimal deterministic competitive ratio for online transportation
     authors: [Adam Benenson]
-    id: https://doi.org/10.5281/zenodo.25545413
+    id: https://doi.org/10.5281/zenodo.25765723
     type: paper
     relationship: formalizes
     location: Theorem 1, final assertion
@@ -26,26 +28,64 @@ sources:
     id: https://doi.org/10.1007/BFb0029573
     type: paper
     relationship: background
-    note: Source of the question about arbitrary capacities.
+    note: Asks whether the factor 2m − 1 holds with arbitrary capacities.
+  - title: Online weighted matching
+    authors: [B. Kalyanasundaram, K. Pruhs]
+    id: https://doi.org/10.1006/jagm.1993.1026
+    type: paper
+    relationship: background
+    note: The factor 2m − 1 and the star lower bound when every capacity is one.
+  - title: On-line algorithms for weighted bipartite matching and stable marriages
+    authors: [S. Khuller, S. G. Mitchell, V. V. Vazirani]
+    id: https://doi.org/10.1016/0304-3975(94)90042-6
+    type: paper
+    relationship: background
+    note: Also proves the factor 2m − 1 and the lower bound for unit capacities.
+  - title: A nearly optimal deterministic algorithm for online transportation problem
+    authors: [T. Harada, T. Itoh]
+    id: https://doi.org/10.4230/LIPIcs.ICALP.2025.94
+    type: paper
+    relationship: background
+    location: Conjecture 1, Theorem 31
+    note: States the conjecture and proves the factor 8m − 5.
   - title: Competitive online transportation simplified
     authors: [S. Arndt, B. Moseley, K. Pruhs, M. Uetz]
     id: https://arxiv.org/abs/2508.08381v3
     type: paper
     relationship: background
-    location: Conjecture 1
+    location: Conjecture 1, Theorem 2
+    note: States the conjecture and proves the factor 8m − 7.
+  - title: A robustified greedy algorithm for online transportation with improved competitive guarantees
+    authors: [R. Seth, S. Das, S. Raghvendra]
+    id: https://arxiv.org/abs/2609.39052v1
+    type: paper
+    relationship: background
+    location: Theorem 1
+    note: Proves the factor 6.6604m − 2.89.
+  - title: Online transportation via shifted geometric scales
+    authors: [J. Jeang]
+    id: https://arxiv.org/abs/2611.17090v1
+    type: paper
+    relationship: background
+    location: Equation (5), Theorem 1
+    note: Proves the factor 1 + ρ(m − 1), with ρ ≃ 5.64, for m ≥ 2 distinct sites.
   - title: The optimal deterministic competitive ratio for online transportation
     authors: [S. Arndt, B. Moseley, K. Pruhs, M. Uetz]
     id: https://arxiv.org/abs/2508.08381v4
     type: paper
-    relationship: background
+    relationship: other
     location: Theorem 1, Corollary 5(a), Proposition 17
-    note: Concurrent work that proves the same bound and its refinement.
+    note: >-
+      Concurrent work. It proves the same sharp factor 2m − 1 and the same
+      refinement 2s − 1, with the same algorithm, potential and
+      alternating-path exchange.
   - title: The online matching problem on a line
     authors: [E. Koutsoupias, A. Nanavati]
     id: https://doi.org/10.1007/978-3-540-24592-6_14
     type: paper
     relationship: background
     location: Definition 1
+    note: Source of the algorithm, given there for matching on a line.
 related_formalizations:
   - id: https://doi.org/10.5281/zenodo.25545324
     relationship: builds-on
@@ -85,8 +125,13 @@ automation:
     the Lean proof.
 fidelity:
   divergences: >-
-    The comparison records the uniform sharp factor only. The paper also
-    proves a refined bound in terms of the sites used by an optimum.
+    The compared statement says that some policy attains the least factor.
+    The library proves separately that the matching work function algorithm
+    attains it, and the refined bound 2s − 1 when an optimum uses s sites.
+    The paper proves the upper bound in pseudometric spaces and states the
+    least factor over metrics. The compared statement gives the least factor
+    over pseudometric spaces. The two values agree, because the star that
+    forces the lower bound is a metric space.
     Slots label individual capacity units. The input is indexed newest first.
     Comparing with every injective assignment includes an optimum and
     avoids division by zero. A single fixed geometry may admit a smaller factor.

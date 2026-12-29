@@ -124,9 +124,10 @@ The check builds both boundary test modules, reconciles the [statements](scripts
 and audits axiom dependencies including private and generated constants.
 The [concordance](paper/online-transportation.pdf#page=15) maps the numbered results to Lean.
 
-[Challenge.lean](Challenge.lean) restates the main theorem for an independent comparison. Its proof is a
-placeholder (`sorry`) by design, and it is outside the default build.
+[Challenge.lean](Challenge.lean) states for an independent comparison that 2m − 1 is the least factor.
+Its proof is a placeholder (`sorry`) by design, and it is outside the default build.
 [Solution.lean](Solution.lean) imports the complete proof from the library.
+The refined bound 2s − 1 is proved separately in the library.
 
 DigiCert and FreeTSA timestamped a list of SHA-256 digests on 22 December 2026.
 It matches all 57 files of the `OnlineTransportation` library in this release.
