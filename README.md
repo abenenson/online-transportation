@@ -7,7 +7,8 @@ cannot change your mind. By what factor can the total distance your drivers
 travel exceed the minimum you could achieve if you knew all the arrivals in advance?
 
 **For m ≥ 1 sites, the optimal deterministic competitive ratio over metrics is 2m − 1 for every choice of positive integer capacities.**
-This settles the 1998 [Kalyanasundaram–Pruhs conjecture](https://doi.org/10.1007/BFb0029573) as stated in [Arndt et al., Conjecture 1](https://arxiv.org/pdf/2508.08381v3#page=3).
+This proves the 1998 [Kalyanasundaram–Pruhs conjecture](https://doi.org/10.1007/BFb0029573) as stated in [Arndt et al., Conjecture 1](https://arxiv.org/pdf/2508.08381v3#page=3).
+In concurrent work, [Arndt, Moseley, Pruhs and Uetz](https://arxiv.org/abs/2508.08381v4) prove both this bound and the support refinement below, with the same algorithm, potential and alternating-path exchange.
 
 [Paper (20 pages)](paper/online-transportation.pdf) · [TeX source](paper/online-transportation.tex) · [Exact optimality in Lean](OnlineTransportation/SharpFactor.lean#L24) · [Upper bound in Lean](OnlineTransportation/MatchingBound.lean#L136)
 
@@ -50,14 +51,14 @@ unbounded factor](OnlineTransportation/FeeTree.lean) even when every optimum use
 
 ## Using the library
 
-To use v1.0.0, set `lean-toolchain` to `leanprover/lean4:v4.36.0` and add
+To use v1.1.0, set `lean-toolchain` to `leanprover/lean4:v4.36.0` and add
 this block to `lakefile.toml`.
 
 ```toml
 [[require]]
 name = "online_transportation"
 git = "https://github.com/abenenson/online-transportation.git"
-rev = "v1.0.0"
+rev = "v1.1.0"
 ```
 
 Two models share the names `Policy`, `run`, `Legal` and `cost`.
@@ -123,17 +124,25 @@ The check builds both boundary test modules, reconciles the [statements](scripts
 and audits axiom dependencies including private and generated constants.
 The [concordance](paper/online-transportation.pdf#page=15) maps the numbered results to Lean.
 
+[Challenge.lean](Challenge.lean) restates the main theorem for an independent comparison. Its proof is a
+placeholder (`sorry`) by design, and it is outside the default build.
+[Solution.lean](Solution.lean) imports the complete proof from the library.
+
+DigiCert and FreeTSA timestamped a list of SHA-256 digests on 22 December 2026.
+It matches all 57 files of the `OnlineTransportation` library in this release.
+The list, the signatures and the commands that check them are in [timestamps](timestamps/README.md).
+
 To reproduce the PDF with Tectonic 0.17.0 and the same cached bundle, run
 
 ```sh
-SOURCE_DATE_EPOCH=1797897600 tectonic --only-cached paper/online-transportation.tex
+SOURCE_DATE_EPOCH=1798502400 tectonic --only-cached paper/online-transportation.tex
 ```
 
 ## Citation and license
 
-Cite the [preprint](https://doi.org/10.5281/zenodo.25545414) for the paper and
-the [archived Lean formalization v1.0.0](https://doi.org/10.5281/zenodo.25545324)
-for the software. When citing a proof check, identify the commit you used.
+Cite the [preprint](https://doi.org/10.5281/zenodo.25545413) for the paper and
+the [archived Lean formalization](https://doi.org/10.5281/zenodo.25545323)
+for the software. Both links lead to the latest version. When citing a proof check, identify the commit you used.
 
 See [CITATION.cff](CITATION.cff) for citation metadata.
 Licensed under [Apache 2.0](LICENSE).

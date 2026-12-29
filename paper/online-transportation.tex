@@ -237,7 +237,7 @@
 \AtBeginEnvironment{equation}{\renewcommand{\HyperRaiseLinkDefault}{1.55\baselineskip}}
 \newcommand{\Title}{The optimal deterministic competitive ratio\\for online transportation}
 \newcommand{\ShortTitle}{Optimal ratio for online transportation}
-\author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com} \textperiodcentered{} Lean~4: \url{https://github.com/abenenson/online-transportation}, v1.0.0.}}
+\author{Adam Benenson\thanks{\raggedright\urlstyle{tt}\href{mailto:adam@adambenenson.com}{adam@adambenenson.com} \textperiodcentered{} Lean~4: \url{https://github.com/abenenson/online-transportation}, v1.1.0.}}
 \date{December 2026}
 \hypersetup{pdftitle={The optimal deterministic competitive ratio for online transportation},pdfauthor={Adam Benenson},pdflang={en-US}}
 \newcommand{\OPT}{\mathrm{OPT}}
@@ -254,7 +254,7 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-In online transportation each request must go immediately and irrevocably to a site with room. For every vector of positive integer capacities at $m$ sites, the optimal deterministic competitive ratio over metrics is $2m-1$. This settles the 1998 conjecture of Kalyanasundaram and Pruhs and improves Jeang's bound $1+\rho(m-1)$, with $\rho\simeq5.64$, for $m\ge2$. The matching work function algorithm uses the score given by Koutsoupias and Nanavati at scale one. Fix any feasible prefix and any optimal assignment of its requests. If that assignment uses $s$ sites, the algorithm pays at most $2s-1$ times its cost. By exchanging trips along a path, we find a free space whose score lets us charge the decision to the site the optimum chose for that request. Unit stars attain the bound. Lean~4 verifies the upper and lower bounds.
+In online transportation each request must go immediately and irrevocably to a site with room. For every vector of positive integer capacities at $m$ sites, the optimal deterministic competitive ratio over metrics is $2m-1$. This proves the 1998 conjecture of Kalyanasundaram and Pruhs. Arndt, Moseley, Pruhs and Uetz prove the same result in concurrent work. The matching work function algorithm uses the score given by Koutsoupias and Nanavati at scale one. Fix any feasible prefix and any optimal assignment of its requests. If that assignment uses $s$ sites, the algorithm pays at most $2s-1$ times its cost. By exchanging trips along a path, we find a free space whose score lets us charge the decision to the site the optimum chose for that request. Unit stars attain the bound. Lean~4 verifies the upper and lower bounds.
 \end{abstract}
 
 \section{Introduction}
@@ -271,6 +271,8 @@ Fix $m\ge1$ labelled sites in a pseudometric space and positive integer capaciti
 \]
 Empty input and zero optimum give zero online cost. For each capacity vector the least uniform deterministic factor over metrics is $2m-1$, with no additive allowance.
 \end{theorem}
+
+In concurrent work, Arndt, Moseley, Pruhs and Uetz~\cite[Theorem~1, Corollary~5(a), Proposition~17]{ampuopt} prove the same sharp factor $2m-1$ and its refinement to $2s-1$, with the same algorithm, detour potential and exchange along an alternating path. When every request arrives at a site and $m\ge2$, they also prove the sharp factor $2m-3$~\cite[Corollary~5(b), Appendix~A]{ampuopt}.
 
 The algorithm needs neither $s$ nor the stopping time. Minimizing work alone can be costly. Nicoletti, Peserico and Scquizzato~\cite[Section~2]{nps} give a $2n-1$ lower bound for Permutation with $n$ spaces at just four sites on a line. Including the immediate distance lets us count sites instead. All copies at a site share a single potential.
 
@@ -310,7 +312,7 @@ The unit-capacity metric matching bound $2m-1$ and its star obstruction go back 
 Koutsoupias and Nanavati~\cite[Definition~1]{kn} give the score $d+\gamma W$ for matching on a line. We use their ordinary work function algorithm at $\gamma=1$ on labelled copies. Retrospective (Permutation) minimizes work alone. In \eqref{introstep} the selected driver's distance appears with coefficient one. Dropping it loses the charge for the actual trip. Proposition~1 of~\cite{kn} already states exponential growth for $0\le\gamma<1$ and a linear lower bound at $\gamma=1$. Our analysis concerns the support of a prefix optimum, including the exact worst factor at $\gamma=1$ and constructions with strict site comparisons.
 
 \paragraph{General metrics.}
-For arbitrary request locations, Harada and Itoh~\cite[Theorem~31]{hi} give $8m-5$ in the ICALP version. Theorem~29 gives $4m-3$ for unit supplies and requests at sites. Their journal abstract reports $8m-13$ for transportation~\cite{hi}, a formula relevant only for $m\ge2$. Arndt, Moseley, Pruhs and Uetz~\cite[Theorem~2]{ampu} obtain $8m-7$, and Seth, Das and Raghvendra~\cite[Theorem~1]{sdr} obtain $6.6604m-2.89$. Jeang~\cite[Eq.~(5), Theorem~1]{jeang} proves $1+\rho(m-1)$ for $m\ge2$ distinct facilities, positive integer capacities and any feasible length in a metric, where
+For arbitrary request locations, Harada and Itoh~\cite[Theorem~31]{hi} give $8m-5$ in the ICALP version. Theorem~29 gives $4m-3$ for unit supplies and requests at sites. Their journal abstract reports $8m-13$ for transportation~\cite{hi}, a formula relevant only for $m\ge2$. Arndt, Moseley, Pruhs and Uetz~\cite[Theorem~2]{ampu} obtain $8m-7$. They identify the difficulty of charging each arrival to only a part of an optimal matching. They also show that every algorithm allowed to move earlier assignments at their distance cost converts to an irrevocable one costing no more on any input~\cite[Theorem~3]{ampu}. Seth, Das and Raghvendra~\cite[Theorem~1]{sdr} obtain $6.6604m-2.89$. Jeang~\cite[Eq.~(5), Theorem~1]{jeang} proves $1+\rho(m-1)$ for $m\ge2$ distinct facilities, positive integer capacities and any feasible length in a metric, where
 \[
    A=2/\ln 2,\qquad K=3/\ln(25/8),\qquad
    \rho=2\left(A-\frac{A-K}{9-2K}\right)\simeq5.64 .
@@ -644,7 +646,7 @@ All sites are eligible, so fixed ties give a legal policy. Use Lemma~\ref{interv
 \end{proof}
 
 \subsection{Why an opening fee changes the proof}
-A first-use fee followed by free copies is a decreasing marginal schedule. With metric service, no marginal charges and enough room at every site this is the opening and connection cost of online facility location~\cite{mey}, with openings restricted to the given sites. Instead of putting the fee on a labelled edge, the threshold admits a site once the prefix can justify its fee. For example, use metric costs, unit capacities and no marginal charges. Request each of two sites once, with fees two and three. At the full prefix the threshold is three, while the minimum total bill is five. Admission uses the largest fee and the bill counts both.
+A first-use fee followed by free copies is a decreasing marginal schedule. With metric service, no marginal charges and enough room at every site this is the opening and connection cost of online facility location~\cite{mey}, with openings restricted to the given sites. Instead of putting the fee on a labelled edge, the threshold admits a site once the prefix can justify its fee. For example, use metric costs, unit capacities and no marginal charges. Request each of two sites once, with fees two and three. At the full prefix the threshold is three, while the minimum total bill is five. Admission uses the larger fee. The bill has both.
 
 \begin{proof}[Proof for opening fees]
 Deleting the newest row only lowers or preserves both terms defining $L$, so eligibility persists. A minimizer for $L$ uses only eligible sites. Their capacity therefore accommodates the new prefix, leaving a free eligible slot before each decision. Fixed ties give existence.
@@ -716,9 +718,9 @@ Adding spaces at the same sites leaves the sharp factor over metrics unchanged. 
 Why count sites? The exchange proof charges all requests sent to a given site by the optimum against their trip lengths and increases in one detour minimum. In an ultrametric, each block used by the optimum at a given level accounts for at most one copy of the crossing count, and one block needs no allowance. In both proofs, the count stays the same whether the optimum uses one space at a site or a thousand.
 
 \section{Methods and verification}\label{verification}
-AI systems assisted with search, checking arguments and the Lean formalization. The author directed the work and made the decisions. Trust in the formal results reduces to the formal definitions and the Lean kernel. The mathematical arguments in the paper explain the results independently of the software. The literature comparisons and illustrative arithmetic are expository.
+The author chose the problem, set the goals and the standard of proof, led the research strategy, and built and directed the multi-agent pipeline in which AI systems worked out most of the arguments and wrote the Lean proof. Trust in the formal results reduces to the formal definitions and the Lean kernel. The mathematical arguments in the paper explain the results independently of the software. The literature comparisons and illustrative arithmetic are expository.
 
-The game uses distance vectors and site histories. Projecting points and labelled slots to these data preserves the bills in the line examples. The source version on page one is a release target.
+The game uses distance vectors and site histories. Projecting points and labelled slots to these data preserves the bills in the line examples.
 \begin{center}
 \begin{minipage}{\linewidth}
 \captionof{table}{Formal counterparts of the results, relative to \lean{OnlineTransportation}.}
@@ -806,7 +808,7 @@ How much can a large coefficient on work cost? With two sites the two parts of t
 On a pair with any positive supplies, all nonnegative weights give the same set of minimizing policies. While both sites have room, induction gives a run of globally nearest choices. Indeed, extending by any nearest slot still attains the sum of unconstrained row minima. This minimizes work and strictly beats a farther offer in immediate distance. After either site fills, only copies at the other site remain, and relabelling those copies preserves work. This covers coincidence and all ties. Applying Theorem~\ref{main} at weight one gives factor three at every nonnegative weight, sharp by Theorem~\ref{leaves}.
 
 \subsection{A finite weight can force repeated crossings}
-We adapt the alternating line example for Permutation of Nicoletti, Peserico and Scquizzato~\cite[Section~2]{nps}. For a finite weight we need a work gap large enough to offset the immediate distance at every competing offer.
+We adapt the alternating line example for Permutation of Nicoletti, Peserico and Scquizzato~\cite[Section~2]{nps}. The weighted work gap must outweigh any immediate distance disadvantage.
 
 \begin{theorem}[Four sites]\label{four}
 For every even $N\ge4$ and $\gamma\ge40N^2$ there are four distinct sites on a line with $N$ spaces in total and one full word on which every minimizer of \eqref{score} pays more than $(N-1)\OPT$. Every site choice is strict and each optimum has positive cost and uses all four sites.
@@ -894,6 +896,9 @@ The row comparisons of Section~\ref{game} apply unchanged. In the critical last 
 Competitive online transportation simplified.
 \emph{SOSA}, 463--471, 2026. \doi{10.1137/1.9781611978964.38}.
 Extended version used here, \arxiv{2508.08381v3}.
+\bibitem{ampuopt} S. Arndt, B. Moseley, K. Pruhs and M. Uetz.
+The optimal deterministic competitive ratio for online transportation.
+Preprint, 2026. \arxiv{2508.08381v4}.
 \bibitem{dr} S. Das and S. Raghvendra.
 Optimal deterministic online matching and transportation in doubling spaces.
 Preprint, 2026. \arxiv{2612.32911v1}.
