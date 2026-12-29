@@ -3,6 +3,7 @@ message: "Please cite the preprint and the archived Lean formalization. When cit
 title: "The optimal deterministic competitive ratio for online transportation (Lean formalization)"
 type: software
 version: "1.1.0"
+doi: "10.5281/zenodo.25765555"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.25545323"
@@ -24,6 +25,7 @@ keywords:
   - work function algorithm
 preferred-citation:
   type: unpublished
+  doi: "10.5281/zenodo.25765723"
   identifiers:
     - type: doi
       value: "10.5281/zenodo.25545413"
