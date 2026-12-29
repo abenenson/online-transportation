@@ -1,0 +1,95 @@
+version: "v0.4"
+project:
+  name: The optimal deterministic competitive ratio for online transportation
+  description: >-
+    Requests arrive one at a time. Each must immediately receive a free slot
+    at one of m labelled sites, at a cost equal to the distance to that site.
+    For every m ≥ 1 and every vector of positive integer capacities, the least
+    deterministic competitive factor uniform over all geometries is 2m − 1.
+    The policy may depend on the geometry and capacities. It must work for
+    every feasible stopping time against an offline assignment with the same
+    capacities, with no additive allowance. A matching work function policy
+    attains the factor even in pseudometric spaces. A star metric forces the
+    lower bound for every capacity vector.
+  authors: [Adam Benenson]
+  responsible_maintainers: [Adam Benenson]
+  license: Apache-2.0
+sources:
+  - title: The optimal deterministic competitive ratio for online transportation
+    authors: [Adam Benenson]
+    id: https://doi.org/10.5281/zenodo.25545413
+    type: paper
+    relationship: formalizes
+    location: Theorem 1, final assertion
+  - title: On-line network optimization problems
+    authors: [B. Kalyanasundaram, K. Pruhs]
+    id: https://doi.org/10.1007/BFb0029573
+    type: paper
+    relationship: background
+    note: Source of the question about arbitrary capacities.
+  - title: Competitive online transportation simplified
+    authors: [S. Arndt, B. Moseley, K. Pruhs, M. Uetz]
+    id: https://arxiv.org/abs/2508.08381v3
+    type: paper
+    relationship: background
+    location: Conjecture 1
+  - title: The optimal deterministic competitive ratio for online transportation
+    authors: [S. Arndt, B. Moseley, K. Pruhs, M. Uetz]
+    id: https://arxiv.org/abs/2508.08381v4
+    type: paper
+    relationship: background
+    location: Theorem 1, Corollary 5(a), Proposition 17
+    note: Concurrent work that proves the same bound and its refinement.
+  - title: The online matching problem on a line
+    authors: [E. Koutsoupias, A. Nanavati]
+    id: https://doi.org/10.1007/978-3-540-24592-6_14
+    type: paper
+    relationship: background
+    location: Definition 1
+related_formalizations:
+  - id: https://doi.org/10.5281/zenodo.25545324
+    relationship: builds-on
+    note: Version 1.0.0 of this library contains the same proof.
+classification:
+  arxiv: [cs.DS, math.OC]
+  msc2020: [68W27, 90C27]
+status:
+  scope: The least uniform deterministic factor for each fixed positive supply vector.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Quot.sound, Classical.choice]
+  main_results:
+    - declaration: OnlineTransportation.WFA.sharp_factor
+      file: OnlineTransportation/SharpFactor.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: [propext, Quot.sound, Classical.choice]
+automation:
+  methods:
+    - method: agent
+      models: [GPT-6.3 Astra]
+      framework: Codex
+      tool_setup: Mathematical arguments, Lean proof and review.
+    - method: agent
+      models: [Claude Opus 5.6, Claude Opus 5.5]
+      framework: Claude Code
+      tool_setup: Review.
+    - method: agent
+      models: [Gemini Neon]
+      framework: Antigravity
+      tool_setup: Coordination and review.
+  notes: >-
+    The author chose the problem, set the goals and the standard of proof,
+    led the research strategy, and built and directed the multi-agent
+    pipeline in which AI systems worked out most of the arguments and wrote
+    the Lean proof.
+fidelity:
+  divergences: >-
+    The comparison records the uniform sharp factor only. The paper also
+    proves a refined bound in terms of the sites used by an optimum.
+    Slots label individual capacity units. The input is indexed newest first.
+    Comparing with every injective assignment includes an optimum and
+    avoids division by zero. A single fixed geometry may admit a smaller factor.
+review:
+  status: agent-reviewed
+  notes: AI systems reviewed the statements and the proof.
